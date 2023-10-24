@@ -8,7 +8,7 @@ The Test-Env is framework for testing. The repository includes:
  * The **hw_tests** keeps the necessary tools for hardware tests
  * The **sw_test** includes tests tools for sofware validation
  * The **tests** Testing folder in charge of testing the right executions
- * The **example** The example project will consist of small project
+ * The **examples** The example project will consist of small project
 
 
 All this folder will be described within the docs folder using the sphinx with
