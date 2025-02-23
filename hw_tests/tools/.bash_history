@@ -1,0 +1,14 @@
+ls
+ls
+ls
+exit
+ls
+;s
+ls
+ls
+tree
+ls
+ls
+ls
+ls
+exit
