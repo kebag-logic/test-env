@@ -14,4 +14,12 @@ The Test-Env is framework for testing. The repository includes:
 All this folder will be described within the docs folder using the sphinx with
 restructured text.
 
+SV UVM
+======
+
+To run it, As for **2025-02-23**, only type
+
+``` bash
+$ ./top_level.sh
+```
 
