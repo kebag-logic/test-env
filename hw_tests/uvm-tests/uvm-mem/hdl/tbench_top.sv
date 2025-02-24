@@ -59,6 +59,11 @@ module tbench_top;
     uvm_config_db#(virtual mem_if)::set(uvm_root::get(),"*","vif",intf);
   end
 
+  initial begin
+    $dumpfile("output.vcd");
+    $dumpvars();
+  end
+
   //---------------------------------------
   //calling test
   //---------------------------------------
