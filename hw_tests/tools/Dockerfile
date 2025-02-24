@@ -35,4 +35,3 @@ RUN autoconf && ./configure --prefix /home/kl-dev/v-bins/ \
  && make -j$(nproc) && make install
 
 WORKDIR /home/kl-dev/
-
