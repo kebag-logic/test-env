@@ -25,7 +25,7 @@ TEMPFILE := $(shell mktemp)
 COMPILE_ARGS += --output-groups $(NPROC) -DUVM_NO_DPI
 COMPILE_ARGS += --prefix $(SIM_NAME) -o $(SIM_NAME)
 COMPILE_ARGS += $(addprefix +incdir+, $(VERILOG_INCLUDE_DIRS))
-EXTRA_ARGS += --timescale 1ns/1ps --error-limit 100
+EXTRA_ARGS += --timescale 1ns/1ps --error-limit 100 --trace --threads $(NPROC)
 WARNING_ARGS += -Wno-lint \
 	-Wno-style \
 	-Wno-SYMRSVDWORD \
