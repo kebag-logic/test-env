@@ -5,11 +5,16 @@ SCRIPT=$(realpath -s "$0")
 SCRIPT_NAME=$(basename $SCRIPT)
 SCRIPTPATH=$(dirname "$SCRIPT")
 
+uvm_prjs_path=$SCRIPTPATH/../uvm-tests
+uvm_template_path=$uvm_prjs_path/uvm-template
+makefilemk_path=$uvm_prjs_path/makefile.mk
 
 function generate()
 {
-	local path_to_uvm_prj=uvm-${1}
+	local path_to_uvm_prj=$uvm_prjs_path/uvm-${1}
+	local path_prj_rel_to_base=$(basename $(realpath $path_to_uvm_prj))
 	local suffixes="tb-top env scoreboard sequencer transactions driver interface monitor"
+
 	if [ "$1" == "help" ]; then
 		echo "  -  gen [project_name]: Create a project name form the template "
 		echo "	   needed for UVM."
@@ -33,13 +38,13 @@ function generate()
 	done
 
 	# TODO change path
-	cp  $SCRIPTPATH/uvm-template/Makefile $path_to_uvm_prj
+	cp  $uvm_template_path/Makefile $path_to_uvm_prj
 	sed -i "s/@@PROJECT_NAME@@/${1}/g" $path_to_uvm_prj/Makefile
 
 	# Update the source makefile
-	last_line=$(tail -n 1 makefile.mk)
-	sed -i "s#${last_line}#${last_line} \\\\ #g" makefile.mk
-	echo "        ${path_to_uvm_prj}" >> makefile.mk
+	last_line=$(tail -n 1 $makefilemk_path)
+	sed -i "s#${last_line}#${last_line} \\\\#g" $makefilemk_path
+	echo "    ${path_prj_rel_to_base}" >> $makefilemk_path
 }
 
 function print_usage()
@@ -60,6 +65,7 @@ function print_usage()
 	echo "Options:  "
 	for fnc in $(compgen -A function)
 	do 
+		# for now, does not exists
 		if [ "$fnc" != "_autocompleteme" ];then
 			echo "  - ${fnc}: $(eval ${fnc} \"help\")"
 		fi
