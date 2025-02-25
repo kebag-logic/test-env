@@ -2,9 +2,10 @@
 
 SCRIPT=$(realpath -s "$0")
 SCRIPTPATH=$(dirname "$SCRIPT")
-NAME=kl/verilator
+NAME=kl-container
 
 # build image
+cd $SCRIPTPATH
 
 if [ -z "$(docker images -q kl/verilator-sandbox:latest 2> /dev/null)" ]; then
 	echo "Docker image kl/verilator-sandbox:latest does not exists..."
@@ -12,7 +13,7 @@ if [ -z "$(docker images -q kl/verilator-sandbox:latest 2> /dev/null)" ]; then
 	docker build -t kl/verilator-sandbox . 
 fi
 
-if [ ! "$(docker ps -q -f name=kl-dev-container 2> /dev/null))" ]; then
-	docker create -it --name kl-container -v $SCRIPTPATH/../uvm-tests:/home/kl-dev/uvm-tests \
+if [ ! "$(docker ps -q -f name=$NAME  2> /dev/null)" ]; then
+	docker create -it --name $NAME -v $SCRIPTPATH/../uvm-tests:/home/kl-dev/uvm-tests \
 		--user kl-dev kl/verilator-sandbox:latest /bin/bash
 fi
