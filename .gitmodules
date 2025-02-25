@@ -1,0 +1,4 @@
+[submodule "external/tsn-gen"]
+	path = external/tsn-gen
+	url = git@github.com:kebag-logics/tsn-gen.git
+	branch = main
