@@ -6,7 +6,7 @@ module top;
 
   initial begin
     avtp_pkt = new();
-    avtp_common_hdr = avtp_pkt.gen_packet();
+    avtp_common_hdr = avtp_pkt.gen_random_subtype();
   end
 
 endmodule

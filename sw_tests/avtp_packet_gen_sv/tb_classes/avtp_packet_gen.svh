@@ -10,7 +10,7 @@ class avtp_packet_gen;
     $display("[INFO][AVTP_PACKET_GEN] : AVTP Packet Gen Class is Generated");
   endfunction
 
-  function avtp_common_hdr_t gen_packet();
+  function avtp_common_hdr_t gen_random_subtype();
     subtype_random = subtype_t'($urandom_range(0,2));
     
     case (subtype_random)
