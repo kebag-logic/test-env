@@ -6,7 +6,7 @@ package avtp_control_pkg;
     ADP = 8'hFA,
     AECP,
     ACMP,
-    MAAP = 8'FE,
+    MAAP = 8'hFE,
     EF_CONTROL
   } subtype_control_t;
 
