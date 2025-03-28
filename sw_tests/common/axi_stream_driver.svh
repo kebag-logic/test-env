@@ -26,9 +26,7 @@ class axi_stream_driver #(
     number_of_octets = ($size(axis_if.tdata)/8) - 1;
     remainder = (q.size() % (number_of_octets + 1));
     total_bytes = $ceil(($itor(q.size()) / $itor(number_of_octets + 1)));
-
-    $display("TOTAL BYTES %d", total_bytes);
-
+    
     // Generate the AXI4-Stream transaction
     @(axis_if.cb);
 
@@ -43,18 +41,18 @@ class axi_stream_driver #(
           for (int i = number_of_octets; i >= 0; i--) begin
             // Fill with 8'hXX if the data is invalid
             if (i == (number_of_octets - remainder)) axis_if.tdata[i*8+:8] = 8'hXX;
-            else axis_if.tdata[i*8+:8] = q.pop_front();;
+            else axis_if.tdata[i*8+:8] = q.pop_front();
           end
         end
         else begin // In the last AXI4-Stream Transaction, but remainder is ZERO
           for (int i = number_of_octets; i >= 0; i--) begin
-            axis_if.tdata[i*8+:8] = q.pop_front();;
+            axis_if.tdata[i*8+:8] = q.pop_front();
           end
         end
       end
       else begin // Standard AXI4-Stream tdata assignments
         for (int i = number_of_octets; i >= 0; i--) begin
-          axis_if.tdata[i*8+:8] = q.pop_front();;
+          axis_if.tdata[i*8+:8] = q.pop_front();
         end
       end
       $display("[INFO][AXI_STREAM_DRIVER] : AXI4-Stream Data is 0x%X", axis_if.tdata);
