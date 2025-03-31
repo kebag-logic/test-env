@@ -1,0 +1,63 @@
+all: simulate
+
+NPROC = $(shell nproc)
+
+# -------------------------------------
+# Testbench setup
+# -------------------------------------
+VERILATOR := verilator
+ifdef VERILATOR_ROOT
+VERILATOR := $(VERILATOR_ROOT)/bin/verilator
+endif
+
+UVM_ROOT = ${UVM_HOME}
+UVM_TEST ?= elaboration_test 
+
+VERILOG_SOURCE_FILES = $(wildcard hdl/*.sv) \
+                       $(wildcard ../../../external/fpga-avb-ethernet/hdl/ethernet_rgmii/*.v)
+VERILOG_DEFINE_FILES = ${UVM_ROOT}/uvm.sv ${VERILOG_SOURCE_FILES}
+VERILOG_INCLUDE_DIRS = hdl ${UVM_ROOT}
+
+# -------------------------------------
+# Compilation/simulation configuration
+# -------------------------------------
+SIM_NAME ?= elaboration_test
+SIM_DIR ?= $(SIM_NAME)-sim
+TEMPFILE := $(shell mktemp)
+COMPILE_ARGS += --output-groups $(NPROC) -DUVM_NO_DPI
+COMPILE_ARGS += --prefix $(SIM_NAME) -o $(SIM_NAME)
+COMPILE_ARGS += $(addprefix +incdir+, $(VERILOG_INCLUDE_DIRS))
+EXTRA_ARGS += --timescale 1ns/1ps --error-limit 100 --trace --threads $(NPROC)
+WARNING_ARGS += -Wno-lint \
+	-Wno-style \
+	-Wno-SYMRSVDWORD \
+	-Wno-IGNOREDRETURN \
+	-Wno-CONSTRAINTIGN \
+	-Wno-ZERODLY \
+	-Wno-SELRANGE \
+	-Wno-MULTIDRIVEN
+
+# -------------------------------------
+# Make UVM test with Verilator
+# -------------------------------------
+$(SIM_DIR)/$(SIM_NAME).mk: $(wildcard hdl/*.sv)
+	$(VERILATOR) --cc --exe --main --timing -Mdir $(SIM_DIR) \
+	${COMPILE_ARGS} ${EXTRA_ARGS} \
+	${VERILOG_DEFINE_FILES} \
+	${WARNING_ARGS}
+
+$(SIM_DIR)/$(SIM_NAME): $(SIM_DIR)/$(SIM_NAME).mk
+	$(MAKE) -j${NPROC} -C $(SIM_DIR) $(BUILD_ARGS) -f $(SIM_NAME).mk
+
+simulate: $(SIM_DIR)/$(SIM_NAME).mk $(SIM_DIR)/$(SIM_NAME)
+	$(SIM_DIR)/$(SIM_NAME) +UVM_TESTNAME=$(UVM_TEST) | tee $(TEMPFILE)
+	@grep "^UVM_ERROR\\s*:\\s*0$$" $(TEMPFILE) -q
+	@grep "^UVM_FATAL\\s*:\\s*0$$" $(TEMPFILE) -q
+
+clean:
+	rm -rf simv*.daidir csrc
+	rm -rf csrc* simv*
+	rm -rf $(SIM_DIR)
+
+
+.PHONY: simulate clean
