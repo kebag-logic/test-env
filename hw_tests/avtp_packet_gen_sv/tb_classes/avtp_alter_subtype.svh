@@ -1,16 +1,21 @@
-class avtp_alter_subtype;
+class avtp_alter_subtype extends avtp_base_packet_gen;
 
-  avtp_common_hdr_t avtp_common_hdr;
   bit8 stream_rnd;
   static int count = 0;
+  subtype_alter_t subtype_alter;
 
   function new();
+    super.new();
     $display("[INFO][AVTP_ALTER_SUBTYPE] : The Alternative Packet is being Generated");
     count++;
   endfunction
 
-  virtual function avtp_common_hdr_t random_alter();
-    subtype_alter_t subtype_alter;
+  function subtype_t subtype_gen();
+    subtype = ALTER_HDR;
+    return subtype;
+  endfunction
+
+  function avtp_common_hdr_t subtype_header_gen();
     subtype_alter = subtype_alter.first();
     stream_rnd = $urandom_range(subtype_alter.first(), subtype_alter.last());
 
@@ -28,5 +33,8 @@ class avtp_alter_subtype;
     return avtp_common_hdr;
   endfunction
 
+  function void avtp_packet_gen(ref logic [7:0] q[$]);
+    q.push_back(avtp_common_hdr.subtype);
+  endfunction
 
 endclass
