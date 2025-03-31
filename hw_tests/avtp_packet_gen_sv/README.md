@@ -1,3 +1,7 @@
+# Docs
+
+https://drive.google.com/drive/folders/1cpxTL89wJGm4jEeFQBAxymLb1budsLeG
+
 # Objective
 
 The aim is to create random AVTP ethernet packet in sv environment.
@@ -11,7 +15,7 @@ The aim is to create random AVTP ethernet packet in sv environment.
 
 ```
 ./vsim 
-cd $REPO_PATH/sw_tests/avtp_packet_gen_sv
+cd $REPO_PATH/hw_tests/avtp_packet_gen_sv/examples
 do run.do
 ```
 
