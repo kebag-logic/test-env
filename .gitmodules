@@ -2,3 +2,6 @@
 	path = external/tsn-gen
 	url = git@github.com:kebag-logics/tsn-gen.git
 	branch = main
+[submodule "hw_tests/fpga-avb-1722"]
+	path = hw_tests/fpga-avb-1722
+	url = git@github.com:kebag-logics/fpga-avb-1722.git
