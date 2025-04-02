@@ -6,7 +6,6 @@ class avtp_control_subtype extends avtp_base_packet_gen;
   function new();
     super.new();
     $display("[INFO][AVTP_CONTROL_SUBTYPE] : The Control Packet is being Generated");
-    count++;
   endfunction
 
   function subtype_t subtype_gen();
@@ -21,6 +20,7 @@ class avtp_control_subtype extends avtp_base_packet_gen;
 
     avtp_common_hdr.subtype = subtype_cntrl;
     avtp_common_hdr.name = subtype_cntrl.name();
+    count++;
     return avtp_common_hdr;
   endfunction
 

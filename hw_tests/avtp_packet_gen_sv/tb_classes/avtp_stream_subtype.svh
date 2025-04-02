@@ -7,7 +7,6 @@ class avtp_stream_subtype extends avtp_base_packet_gen;
   function new();
     super.new();
     $display("[INFO][AVTP_STREAM_SUBTYPE] : The Stream Packet is being Generated");
-    count++;
   endfunction
 
   function subtype_t subtype_gen();
@@ -34,6 +33,7 @@ class avtp_stream_subtype extends avtp_base_packet_gen;
     $display("[INFO][AVTP_STREAM_SUBTYPE] : The subtype of the Stream header is %s", subtype_stream.name());
     avtp_common_hdr.subtype = subtype_stream;
     avtp_common_hdr.name = subtype_stream.name();
+    count++;
     return avtp_common_hdr;
   endfunction
 

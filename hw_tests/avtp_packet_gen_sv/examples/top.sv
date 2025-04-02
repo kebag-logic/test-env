@@ -45,24 +45,8 @@ module top;
     $display("[TOP] : ---------------------TEST CASE-IV------------------------------");
     $display("[TOP] : Generating Random AVTP Packet");
     avtp_random_pkt = new();
-    subtype = avtp_random_pkt.subtype_gen();
-    $display("[TOP] : Randomly chose to generate %s", subtype.name);
+    avtp_common_hdr = avtp_random_pkt.subtype_header_gen();
+    avtp_random_pkt.avtp_packet_gen(pkt);
 
-    case (subtype)
-      CONTROL_HDR : begin
-        avtp_common_hdr = avtp_control_pkt.subtype_header_gen();
-        avtp_control_pkt.avtp_packet_gen(pkt);
-      end
-
-      STREAM_HDR : begin
-        avtp_common_hdr = avtp_stream_pkt.subtype_header_gen();
-        avtp_stream_pkt.avtp_packet_gen(pkt);
-      end
-
-      ALTER_HDR : begin
-        avtp_common_hdr = avtp_alter_pkt.subtype_header_gen();
-        avtp_alter_pkt.avtp_packet_gen(pkt);
-      end
-    endcase
   end
 endmodule

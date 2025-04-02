@@ -7,7 +7,6 @@ class avtp_alter_subtype extends avtp_base_packet_gen;
   function new();
     super.new();
     $display("[INFO][AVTP_ALTER_SUBTYPE] : The Alternative Packet is being Generated");
-    count++;
   endfunction
 
   function subtype_t subtype_gen();
@@ -30,6 +29,7 @@ class avtp_alter_subtype extends avtp_base_packet_gen;
     $display("[INFO][AVTP_ALTER_SUBTYPE] : The subtype of the Alternative header is %s", subtype_alter.name());
     avtp_common_hdr.subtype = stream_rnd;
     avtp_common_hdr.name = subtype_alter.name();
+    count++;
     return avtp_common_hdr;
   endfunction
 
