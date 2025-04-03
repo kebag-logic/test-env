@@ -45,8 +45,11 @@ module top;
     $display("[TOP] : ---------------------TEST CASE-IV------------------------------");
     $display("[TOP] : Generating Random AVTP Packet");
     avtp_random_pkt = new();
-    avtp_common_hdr = avtp_random_pkt.subtype_header_gen();
-    avtp_random_pkt.avtp_packet_gen(pkt);
+    
+    for (int i = 0; i < 100; i++) begin
+      avtp_common_hdr = avtp_random_pkt.subtype_header_gen();
+      avtp_random_pkt.avtp_packet_gen(pkt);
+    end
 
   end
 endmodule

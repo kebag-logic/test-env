@@ -1,6 +1,13 @@
 class avtp_random_subtype extends avtp_base_packet_gen;
 
-  static int count = 0;
+  static int total_count = 0;
+  static int control_count = 0;
+  static int stream_count = 0;
+  static int alter_count = 0;
+
+  subtype_control_t subtype_cntrl;
+  subtype_stream_t subtype_stream;
+  subtype_alter_t subtype_alter;
 
   function new();
     super.new();
@@ -12,9 +19,43 @@ class avtp_random_subtype extends avtp_base_packet_gen;
 
   function avtp_common_hdr_t subtype_header_gen();
     avtp_common_hdr.subtype = $urandom_range(0,255);
-    $display("[INFO][AVTP_RANDOM_SUBTYPE] : The Generated subtype is 0x%X", avtp_common_hdr.subtype);
-    // 
-    count++;
+
+    subtype_cntrl = subtype_cntrl.first();
+    subtype_stream = subtype_stream.first();
+    subtype_alter = subtype_alter.first();
+
+    // Search for Control
+    for (int i = 0; i < subtype_cntrl.num() - 1; i++) begin
+      if (avtp_common_hdr.subtype == subtype_cntrl) begin
+        $display("[INFO][AVTP_RANDOM_SUBTYPE] : The generated subtype is Control %s, 0x%X", subtype_cntrl.name(), avtp_common_hdr.subtype);
+        control_count++;
+        break;
+      end
+      else subtype_cntrl = subtype_cntrl.next();
+    end
+
+    // Search for Stream
+    for (int i = 0; i < subtype_stream.num() - 1; i++) begin
+      if (avtp_common_hdr.subtype == subtype_stream) begin
+        $display("[INFO][AVTP_RANDOM_SUBTYPE] : The generated subtype is Stream %s, 0x%X", subtype_stream.name(), avtp_common_hdr.subtype);
+        stream_count++;
+        break;
+      end
+      else subtype_stream = subtype_stream.next();
+    end
+
+    // Search for Alternative
+    for (int i = 0; i < subtype_alter.num() - 1; i++) begin
+      if (avtp_common_hdr.subtype == subtype_alter) begin
+        $display("[INFO][AVTP_RANDOM_SUBTYPE] : The generated subtype is Alternative %s, 0x%X", subtype_alter.name(), avtp_common_hdr.subtype);
+        alter_count++;
+        break;
+      end
+      else subtype_alter = subtype_alter.next();
+    end
+
+    $display("[INFO][AVTP_RANDOM_SUBTYPE] : The generated subtype is 0x%X", avtp_common_hdr.subtype);
+    total_count++;
     return avtp_common_hdr;
   endfunction
 
