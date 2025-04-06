@@ -34,6 +34,8 @@ class avtp_alter_subtype extends avtp_base_packet_gen;
   endfunction
 
   function void avtp_packet_gen(ref logic [7:0] q[$]);
+    q.push_back(ether_type[16:8]);
+    q.push_back(ether_type[7:0]);
     q.push_back(avtp_common_hdr.subtype);
   endfunction
 
