@@ -4,7 +4,7 @@ import uvm_pkg::*;
 module tb_top;
 
 // Parameters
-parameter AXIS_TDATA_WIDTH = 8;
+parameter AXIS_TDATA_WIDTH = 64;
 parameter AXIS_TUSER_WIDTH = 1;
 parameter TX_FIFO_DEPTH = 4096;
 parameter RX_FIFO_DEPTH = 4096;
@@ -96,7 +96,7 @@ end
 initial begin
   gtx_rst = 1'b1;
   logic_rst = 1'b1;
-  #(T_100*10)ns;
+  #(T_100 * 10);
   gtx_rst = 1'b0;
   logic_rst = 1'b0;
 end
@@ -104,10 +104,15 @@ end
 
 initial begin
   $dumpfile("output.vcd");
-  $dumpvars(0,tb);
+  $dumpvars(0,tb_top);
 end
 
 initial begin
+  uvm_config_db #(virtual axi_stream_if #(AXIS_TDATA_WIDTH,
+                  AXIS_TUSER_WIDTH))::set(null,"*", "axis_tx_vif",axis_tx);
+  uvm_config_db #(virtual axi_stream_if #(AXIS_TDATA_WIDTH,
+                  AXIS_TUSER_WIDTH))::set(null,"*", "axis_rx_vif",axis_rx);
+  uvm_config_db #(virtual rgmii_if)::set(null,"*","rgmii_vif",rgmii_if);
   run_test();
 end
 
