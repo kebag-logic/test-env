@@ -1,9 +1,14 @@
+`ifndef AXIS_INF_SV
+`define AXIS_INF_SV
 interface axi_stream_if #(
-    parameter int TDATA = 32,
+    parameter int TDATA = 64,
     parameter int TUSER = 1,
     parameter int TDEST = 1,
     parameter int TID = 1
 );
+    logic aclk;
+    logic aresetn;
+
     logic [TDATA-1:0] tdata;
     logic [TDATA/8-1:0] tkeep;
     logic [TUSER-1:0] tuser;
@@ -24,3 +29,5 @@ interface axi_stream_if #(
     );
 
 endinterface
+
+`endif 

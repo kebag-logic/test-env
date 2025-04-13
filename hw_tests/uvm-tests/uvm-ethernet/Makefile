@@ -11,7 +11,7 @@ VERILATOR := $(VERILATOR_ROOT)/bin/verilator
 endif
 
 UVM_ROOT = ${UVM_HOME}
-UVM_TEST ?= elaboration_test 
+UVM_TEST ?= ethernet_basic_test
 
 VERILOG_SOURCE_FILES = $(wildcard hdl/*.sv) \
                        $(wildcard ../../../external/fpga-avb-ethernet/hdl/ethernet_rgmii/*.v)
@@ -21,7 +21,7 @@ VERILOG_INCLUDE_DIRS = hdl ${UVM_ROOT}
 # -------------------------------------
 # Compilation/simulation configuration
 # -------------------------------------
-SIM_NAME ?= elaboration_test
+SIM_NAME ?= ethernet_basic_test
 SIM_DIR ?= $(SIM_NAME)-sim
 TEMPFILE := $(shell mktemp)
 COMPILE_ARGS += --output-groups $(NPROC) -DUVM_NO_DPI

@@ -1,3 +1,5 @@
+`ifndef RGMII_IF_SV
+`define RGMII_IF_SV
 interface rgmii_if();
   logic tx_clk;
   logic [3:0] txd;
@@ -8,3 +10,5 @@ interface rgmii_if();
   logic rx_ctl;
 
 endinterface
+
+`endif 
