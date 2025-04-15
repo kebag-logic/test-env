@@ -25,6 +25,10 @@ class ethernet_axis_driver extends uvm_driver #(ethernet_seq_item);
   task run_phase(uvm_phase phase);
     ethernet_seq_item item;
     ethernet_seq_item cloned_item;
+
+    @(posedge axis_tx_vif.tready);
+    repeat (5) @(posedge axis_tx_vif.aclk);
+
     forever begin
       seq_item_port.get_next_item(item);
       $cast(cloned_item,item.clone());
@@ -71,16 +75,23 @@ class ethernet_axis_driver extends uvm_driver #(ethernet_seq_item);
   task automatic drive_axis_word(bit [63:0] tdata, bit tlast,
                       int num_bytes);
     @(posedge axis_tx_vif.aclk)
-    axis_tx_vif.tvalid <= 'd1;
-    axis_tx_vif.tdata <= tdata;
-    axis_tx_vif.tlast <= tlast;
-    axis_tx_vif.tkeep <= calculate_tkeep(num_bytes);
-
-    wait( axis_tx_vif.tready == 1'd1);
+    wait( axis_tx_vif.tready);
+    axis_tx_vif.tvalid = 'd1;
+    axis_tx_vif.tdata = tdata;
+    axis_tx_vif.tlast = tlast;
+    axis_tx_vif.tkeep = calculate_tkeep(num_bytes);
+    $display("Sending word: 0x%0h", tdata);
+    $display("Sending tlast: 0x%0h", tlast);
+    $display("Sending word: 0x%0h", axis_tx_vif.tdata);
+    $display("Tready: 0x%0h", axis_tx_vif.tready);
+    $display("Tvalid: 0x%0h", axis_tx_vif.tvalid);
+    $display("Tlast: 0x%0h", axis_tx_vif.tlast);
+    $display("Tkeep: 0x%0h", axis_tx_vif.tkeep);
+    wait( axis_tx_vif.tready && axis_tx_vif.tvalid);
     @(posedge axis_tx_vif.aclk)
-    axis_tx_vif.tvalid <= 'd0;
-    axis_tx_vif.tdata <= 'd0;
-    axis_tx_vif.tlast <= 'd0;
+    axis_tx_vif.tvalid = 'd0;
+    axis_tx_vif.tdata = 'd0;
+    axis_tx_vif.tlast = 'd0;
   endtask
 
   function bit [7:0] calculate_tkeep(int num_bytes);

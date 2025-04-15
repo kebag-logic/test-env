@@ -84,41 +84,26 @@ assign axis_tx.aresetn = !logic_rst;
 assign axis_rx.aclk = logic_clk;
 assign axis_rx.aresetn = !logic_rst;
 
+assign mac_ctrl_if.cfg_tx_enable = 'd1;
+assign mac_ctrl_if.cfg_rx_enable = 'd1;
+
 // Clock generation for gtx_clk
-// initial begin
-//     gtx_clk = 1'b0;
-//     forever #(T_125 / 2) gtx_clk = ~gtx_clk;
-// end
-
-// // Clock generation for logic_clk
-// initial begin
-//     logic_clk = 1'b0;
-//     forever #(T_100 / 2) logic_clk = ~logic_clk;
-// end
-
-// // Clock generation for gtx_clk90 (90 degrees out of phase with gtx_clk)
-// initial begin
-//     gtx_clk90 = 1'b0;
-//     #(T_125 / 4); // Phase shift to make gtx_clk90 90 degrees out of phase with gtx_clk
-//     forever #(T_125 / 2) gtx_clk90 = ~gtx_clk90;
-// end
-
-// 125 MHz clock = 8 ns period, 4 ns half-period
 initial begin
-  gtx_clk = 0;
-  forever #4 gtx_clk = ~gtx_clk;
+    gtx_clk = 1'b0;
+    forever #(T_125 / 2) gtx_clk = ~gtx_clk;
 end
 
-// 100 MHz clock = 10 ns period, 5 ns half-period
+// Clock generation for logic_clk
 initial begin
-  logic_clk = 0;
-  forever #5 logic_clk = ~logic_clk;
+    logic_clk = 1'b0;
+    forever #(T_100 / 2) logic_clk = ~logic_clk;
 end
 
+// Clock generation for gtx_clk90 (90 degrees out of phase with gtx_clk)
 initial begin
-  gtx_clk90 = 0;
-  #2; // 90 degree phase shift (1/4 of 8ns)
-  forever #4 gtx_clk90 = ~gtx_clk90;
+    gtx_clk90 = 1'b0;
+    #(T_125 / 4); // Phase shift to make gtx_clk90 90 degrees out of phase with gtx_clk
+    forever #(T_125 / 2) gtx_clk90 = ~gtx_clk90;
 end
 
 
@@ -126,7 +111,7 @@ end
 initial begin
   gtx_rst = 1'b1;
   logic_rst = 1'b1;
-  #(T_100 * 10);
+  #(T_100 * 15);
   gtx_rst = 1'b0;
   logic_rst = 1'b0;
 end
@@ -135,14 +120,30 @@ end
 initial begin
   $dumpfile("output.vcd");
   $dumpvars(0,tb_top);
+  $dumpvars(1, axis_tx);
 end
+
+int fd_axis_data;
+initial begin
+  fd_axis_data = $fopen("axis_packets.txt","w");
+  if(fd_axis_data)$display("File was opened successfully : %0d", fd_axis_data);
+  else $display("File was NOT opened successfully : %0d", fd_axis_data);
+end
+
+always @(posedge axis_tx.aclk) begin
+  if (axis_tx.tvalid && axis_tx.tready) begin
+    $fwrite(fd_axis_data, "[%0t time] TDATA: %0h, TVALID: %0h, TREADY: %0h\n",
+            $time, axis_tx.tdata, axis_tx.tvalid, axis_tx.tready);
+  end
+end
+
 
 initial begin
   uvm_config_db #(virtual axi_stream_if)::set(null,"*","axis_tx_vif",axis_tx);
   uvm_config_db #(virtual axi_stream_if)::set(null,"*","axis_rx_vif",axis_rx);
   uvm_config_db #(virtual rgmii_if)::set(null,"*","rgmii_vif",rgmii_if);
-  #10000;
   run_test();
+  $fclose(fd_axis_data);
 end
 
 endmodule

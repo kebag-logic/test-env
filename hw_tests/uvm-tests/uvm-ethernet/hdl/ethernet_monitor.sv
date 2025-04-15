@@ -39,7 +39,7 @@ class ethernet_monitor extends uvm_monitor;
           if(current_byte != 8'h55)
           `uvm_fatal("ETH_MON",$sformatf("Unexpected byte: %02X in the preamble",current_byte));
         end
-        // check the start frame delimiter 
+        // check the start frame delimiter
         read_rgmii_byte(current_byte);
         if(current_byte != 8'hD5)
           `uvm_fatal("ETH_MON",$sformatf("Unexpected byte: %02X in the SFD",current_byte));
@@ -81,6 +81,7 @@ class ethernet_monitor extends uvm_monitor;
 
           `uvm_info("ETH_MON", $sformatf("Packet captured: %d bytes..",byte_array.size()), UVM_HIGH);
           item_collected_port.write(eth_pkt_collected);
+          `uvm_info("ETH_MON", eth_pkt_collected.convert2string(), UVM_HIGH);
         end
         else
           `uvm_info("ETH_MON", $sformatf("Invalid packet captured: %d bytes..",byte_array.size()), UVM_HIGH);
@@ -89,16 +90,20 @@ class ethernet_monitor extends uvm_monitor;
   endtask : run_phase
 
   task automatic read_rgmii_byte(output byte data);
-    bit[3:0] data_h;
-    bit[3:0] data_l;
+  static int byte_number = 0; // Retains its value across calls
+  bit [3:0] data_h;
+  bit [3:0] data_l;
 
-    @(posedge rgmii_vif.tx_clk);
-      data_l = rgmii_vif.txd;
-    @(negedge rgmii_vif.tx_clk);
-      data_h = rgmii_vif.txd;
-    // Check the placement..
-    data = {data_h, data_l};
-  endtask
+  @(posedge rgmii_vif.tx_clk);
+    data_l = rgmii_vif.txd;
+  @(negedge rgmii_vif.tx_clk);
+    data_h = rgmii_vif.txd;
+
+  data = {data_h, data_l};
+  `uvm_info("ETH_MON", $sformatf("%d byte captured %02X", byte_number, data), UVM_MEDIUM);
+  byte_number++;
+endtask
+
 
 endclass : ethernet_monitor
 

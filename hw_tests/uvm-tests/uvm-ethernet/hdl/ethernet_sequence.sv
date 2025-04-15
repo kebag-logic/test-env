@@ -21,12 +21,14 @@ class ethernet_sequence extends uvm_sequence #(ethernet_seq_item);
       pkt.src_mac = 48'hCAFECAFECAFE;
       pkt.eth_type = 16'h0800;
 
-      pkt.data = new[64];
-
-      foreach(pkt.data[j])begin
-        pkt.data[j] = $urandom_range(0,255);
+      // Randomize payload length and content
+      if (!pkt.randomize()) begin
+        `uvm_error("ETH_SEQ", "Randomization failed for ethernet_seq_item")
       end
-      `uvm_info("ETH_SEQ", "Starting sequence", UVM_MEDIUM)
+
+      `uvm_info("ETH_SEQ", $sformatf("%d th : Randomized packet:\n%s", 
+                i+1,pkt.convert2string()), UVM_MEDIUM);
+
       start_item(pkt);
       finish_item(pkt);
     end
