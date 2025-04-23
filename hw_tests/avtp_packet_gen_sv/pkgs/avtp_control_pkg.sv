@@ -77,7 +77,7 @@ package avtp_control_pkg;
     avtp_common_hdr_t avtp_common_hdr;
     adp_message_type_t adp_message_type;
     bit [4:0] valid_time;
-    bit [9:0] control_data_length;
+    bit [10:0] control_data_length;
     bit64     entity_id;
     bit64     entity_model_id;
     bit32     entity_capabilities;
