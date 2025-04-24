@@ -17,7 +17,7 @@ class ethernet_sequence extends uvm_sequence #(ethernet_seq_item);
       pkt = ethernet_seq_item::type_id::create("pkt");
 
       //Filling the packet fields
-      pkt.dest_mac = 48'hBEAFDEADBEEF;
+      pkt.dest_mac = 48'hBEEFDEADBEEF;
       pkt.src_mac = 48'hCAFECAFECAFE;
       pkt.eth_type = 16'h0800;
 

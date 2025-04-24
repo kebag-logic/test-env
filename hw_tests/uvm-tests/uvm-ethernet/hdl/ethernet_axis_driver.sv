@@ -7,6 +7,7 @@ class ethernet_axis_driver extends uvm_driver #(ethernet_seq_item);
   `uvm_component_utils(ethernet_axis_driver)
   
   virtual axi_stream_if axis_tx_vif;
+  virtual mac_ctrl_if mac_ctrl_vif;
   uvm_analysis_port #(ethernet_seq_item) tx_ap;
 
   function new(string name, uvm_component parent);
@@ -18,6 +19,8 @@ class ethernet_axis_driver extends uvm_driver #(ethernet_seq_item);
     super.build_phase(phase);
     tx_ap = new("tx_ap",this);
     if(!uvm_config_db #(virtual axi_stream_if)::get(this, "","axis_tx_vif", axis_tx_vif))
+      `uvm_fatal("ETHERNET_DRIVER",{"Error to get virtual interface :",get_full_name(),".vif"});
+    if(!uvm_config_db #(virtual mac_ctrl_if)::get(this, "","mac_ctrl_vif", mac_ctrl_vif))
       `uvm_fatal("ETHERNET_DRIVER",{"Error to get virtual interface :",get_full_name(),".vif"});
     `uvm_info("[ETHERNET_DRIVER]","End of build phase..",UVM_MEDIUM);
   endfunction
@@ -34,6 +37,7 @@ class ethernet_axis_driver extends uvm_driver #(ethernet_seq_item);
       $cast(cloned_item,item.clone());
       tx_ap.write(cloned_item); // to the scoreboard
       `uvm_info("ETHERNET_DRIVER", "Got item, transmitting...",UVM_MEDIUM)
+      mac_ctrl_vif.cfg_tx_enable = 'd1;
       send_ethernet_frame(item);
       seq_item_port.item_done();
     end
@@ -64,7 +68,8 @@ class ethernet_axis_driver extends uvm_driver #(ethernet_seq_item);
       word = '0;
       for(int j=0; j<8;j++)begin
         if((i+j) < bytes.size())
-          word[63-j*8-:8] = bytes[i+j];
+          word[j*8+:8] = bytes[i+j];
+          //word[63-j*8-:8] = bytes[i+j];
       end
 
       drive_axis_word(word, ((i+8) >= bytes.size()),

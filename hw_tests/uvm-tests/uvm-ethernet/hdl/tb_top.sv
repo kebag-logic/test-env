@@ -73,7 +73,7 @@ eth_mac_1g_rgmii_fifo #(
   .rx_fifo_bad_frame(mac_ctrl_if.rx_fifo_bad_frame),
   .rx_fifo_good_frame(mac_ctrl_if.rx_fifo_good_frame),
   .speed(mac_ctrl_if.speed),
-  .cfg_ifg(mac_ctrl_if.cfg_ifg),
+  .cfg_ifg('d5),//mac_ctrl_if.cfg_ifg),
   .cfg_tx_enable(mac_ctrl_if.cfg_tx_enable),
   .cfg_rx_enable(mac_ctrl_if.cfg_rx_enable)
 );
@@ -84,8 +84,7 @@ assign axis_tx.aresetn = !logic_rst;
 assign axis_rx.aclk = logic_clk;
 assign axis_rx.aresetn = !logic_rst;
 
-assign mac_ctrl_if.cfg_tx_enable = 'd1;
-assign mac_ctrl_if.cfg_rx_enable = 'd1;
+assign rgmii_if.rx_clk = rgmii_if.tx_clk;
 
 // Clock generation for gtx_clk
 initial begin
@@ -111,7 +110,7 @@ end
 initial begin
   gtx_rst = 1'b1;
   logic_rst = 1'b1;
-  #(T_100 * 15);
+  #(T_100 * 10);
   gtx_rst = 1'b0;
   logic_rst = 1'b0;
 end
@@ -120,7 +119,9 @@ end
 initial begin
   $dumpfile("output.vcd");
   $dumpvars(0,tb_top);
-  $dumpvars(1, axis_tx);
+  $dumpvars(0, axis_tx.tdata);
+  $dumpvars(0, axis_tx.tvalid);
+  $dumpvars(0, axis_tx.tready);
 end
 
 int fd_axis_data;
@@ -132,8 +133,8 @@ end
 
 always @(posedge axis_tx.aclk) begin
   if (axis_tx.tvalid && axis_tx.tready) begin
-    $fwrite(fd_axis_data, "[%0t time] TDATA: %0h, TVALID: %0h, TREADY: %0h\n",
-            $time, axis_tx.tdata, axis_tx.tvalid, axis_tx.tready);
+    $fwrite(fd_axis_data, "[%0t time] ETH_CONFIG_TX: %0h, TDATA: %0h, TVALID: %0h, TREADY: %0h\n",
+            $time, mac_ctrl_if.cfg_tx_enable, axis_tx.tdata, axis_tx.tvalid, axis_tx.tready);
   end
 end
 
@@ -142,6 +143,7 @@ initial begin
   uvm_config_db #(virtual axi_stream_if)::set(null,"*","axis_tx_vif",axis_tx);
   uvm_config_db #(virtual axi_stream_if)::set(null,"*","axis_rx_vif",axis_rx);
   uvm_config_db #(virtual rgmii_if)::set(null,"*","rgmii_vif",rgmii_if);
+  uvm_config_db #(virtual mac_ctrl_if)::set(null,"*","mac_ctrl_vif",mac_ctrl_if);
   run_test();
   $fclose(fd_axis_data);
 end

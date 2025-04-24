@@ -25,12 +25,12 @@ class ethernet_scoreboard extends  uvm_scoreboard;
 
     forever begin
       if (!expected_fifo.try_get(exp_item)) begin
-        `uvm_info("ETH_SCRBRD", "No expected item available", UVM_NONE)
+        `uvm_info("ETH_SCRBRD", "No expected item available", UVM_MEDIUM)
         continue;// Skip this iteration if no expected item is available
       end
 
       if (!actual_fifo.try_get(act_item)) begin
-        `uvm_info("ETH_SCRBRD", "No actual item available", UVM_NONE)
+        `uvm_info("ETH_SCRBRD", "No actual item available", UVM_MEDIUM)
         continue;
       end
 
