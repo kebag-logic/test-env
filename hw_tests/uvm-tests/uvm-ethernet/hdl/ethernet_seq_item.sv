@@ -21,7 +21,6 @@ class ethernet_seq_item extends uvm_sequence_item;
 
   function new(string name = "ethernet_seq_item");
     super.new(name);
-    `uvm_info("[ETH_SEQ_ITEM]","seq item is created..",UVM_MEDIUM);
   endfunction
 
   function string convert2string();

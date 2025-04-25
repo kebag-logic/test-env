@@ -15,14 +15,12 @@ class ethernet_monitor extends uvm_monitor;
     super.new(name,parent);
     eth_pkt_collected = new();
     item_collected_port = new("item_collected_port",this);
-    `uvm_info("[ETH_MON]","Monitor created..",UVM_MEDIUM);
   endfunction : new
 
   function void build_phase(uvm_phase phase);
     super.build_phase(phase);
     if(!uvm_config_db#(virtual rgmii_if)::get(this,"","rgmii_vif",rgmii_vif))
       `uvm_fatal("ETH_MON","axis_tx_vif cannot be found");
-    `uvm_info("[ETH_MON]","End of build phase..",UVM_MEDIUM);
   endfunction : build_phase
 
   virtual task run_phase(uvm_phase phase);
@@ -109,12 +107,7 @@ class ethernet_monitor extends uvm_monitor;
   
     data = {data_h, data_l};
     valid = rgmii_vif.tx_ctl;
-    if(valid)begin
-      `uvm_info("ETH_MON", $sformatf("%d byte captured %02X", byte_number, data), UVM_MEDIUM);
-      byte_number++;
-    end
   endtask
-
 
 endclass : ethernet_monitor
 

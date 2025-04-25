@@ -25,10 +25,6 @@ class ethernet_base_test extends uvm_test;
     super.connect_phase(phase);
   endfunction : connect_phase
 
-  // virtual function void end_of_elaboration();
-  //   print();
-  // endfunction : end_of_elaboration
-
 endclass : ethernet_base_test
 
 `endif 

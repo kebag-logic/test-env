@@ -7,12 +7,10 @@ class ethernet_sequence extends uvm_sequence #(ethernet_seq_item);
 
   function new(string name = "ethernet_sequence");
     super.new(name);
-    `uvm_info("[ETH_SEQ]","Sequence object created..",UVM_MEDIUM);
   endfunction : new
 
   virtual task body();
     ethernet_seq_item pkt;
-    `uvm_info("[ETH_SEQ]","Sequence task body..",UVM_MEDIUM);
     for(int i=0; i < num_pkt; i++)begin
       pkt = ethernet_seq_item::type_id::create("pkt");
 
@@ -26,7 +24,7 @@ class ethernet_sequence extends uvm_sequence #(ethernet_seq_item);
         `uvm_error("ETH_SEQ", "Randomization failed for ethernet_seq_item")
       end
 
-      `uvm_info("ETH_SEQ", $sformatf("%d th : Randomized packet:\n%s", 
+      `uvm_info("ETH_SEQ", $sformatf("Randomized packet no: %0d and packet:\n%s", 
                 i+1,pkt.convert2string()), UVM_MEDIUM);
 
       start_item(pkt);

@@ -9,14 +9,12 @@ class ethernet_scoreboard extends  uvm_scoreboard;
 
   function new(string name, uvm_component parent);
     super.new(name, parent);
-    `uvm_info("[ETH_SCRBRD]","Scoreboard created..",UVM_MEDIUM);
   endfunction : new
 
   function void build_phase(uvm_phase phase);
     super.build_phase(phase);
     expected_fifo = new("expected_fifo", this);
     actual_fifo = new("actual_fifo",this);
-    `uvm_info("[ETH_SCRBRD]","End of build phase..",UVM_MEDIUM);
   endfunction : build_phase
 
   task run_phase(uvm_phase phase);

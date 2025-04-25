@@ -11,7 +11,6 @@ class ethernet_sequencer extends uvm_sequencer#(ethernet_seq_item);
 
   function new(string name, uvm_component parent);
     super.new(name,parent);
-    `uvm_info("[ETH_SEQUENCER]","Sequencer created..",UVM_MEDIUM);
   endfunction : new
 
 endclass : ethernet_sequencer
