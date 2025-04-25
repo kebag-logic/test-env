@@ -84,25 +84,30 @@ assign axis_tx.aresetn = !logic_rst;
 assign axis_rx.aclk = logic_clk;
 assign axis_rx.aresetn = !logic_rst;
 
-assign rgmii_if.rx_clk = rgmii_if.tx_clk;
+//assign rgmii_if.rx_clk = rgmii_if.tx_clk;
 
 // Clock generation for gtx_clk
 initial begin
-    gtx_clk = 1'b0;
-    forever #(T_125 / 2) gtx_clk = ~gtx_clk;
+  gtx_clk = 1'b0;
+  forever #(T_125 / 2) gtx_clk = ~gtx_clk;
+end
+
+initial begin
+  rgmii_if.rx_clk = 1'b0;
+  forever #(T_125 / 2) rgmii_if.rx_clk = ~rgmii_if.rx_clk;
 end
 
 // Clock generation for logic_clk
 initial begin
-    logic_clk = 1'b0;
-    forever #(T_100 / 2) logic_clk = ~logic_clk;
+  logic_clk = 1'b0;
+  forever #(T_100 / 2) logic_clk = ~logic_clk;
 end
 
 // Clock generation for gtx_clk90 (90 degrees out of phase with gtx_clk)
 initial begin
-    gtx_clk90 = 1'b0;
-    #(T_125 / 4); // Phase shift to make gtx_clk90 90 degrees out of phase with gtx_clk
-    forever #(T_125 / 2) gtx_clk90 = ~gtx_clk90;
+  gtx_clk90 = 1'b0;
+  #(T_125 / 4); // Phase shift to make gtx_clk90 90 degrees out of phase with gtx_clk
+  forever #(T_125 / 2) gtx_clk90 = ~gtx_clk90;
 end
 
 
