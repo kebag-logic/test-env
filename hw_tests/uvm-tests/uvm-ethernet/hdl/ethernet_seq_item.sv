@@ -7,6 +7,7 @@ class ethernet_seq_item extends uvm_sequence_item;
   bit [47:0] dest_mac;
   bit [47:0] src_mac;
   bit [15:0] eth_type;
+  bit [31:0] crc;
 
   constraint c_payload_length { data.size() inside {[46:1500]}; }
 
@@ -15,6 +16,7 @@ class ethernet_seq_item extends uvm_sequence_item;
     `uvm_field_int(dest_mac, UVM_ALL_ON)
     `uvm_field_int(src_mac, UVM_ALL_ON)
     `uvm_field_int(eth_type, UVM_ALL_ON)
+    `uvm_field_int(crc, UVM_NOPACK | UVM_NOCOMPARE)
   `uvm_object_utils_end
 
   function new(string name = "ethernet_seq_item");
@@ -24,8 +26,8 @@ class ethernet_seq_item extends uvm_sequence_item;
 
   function string convert2string();
     string s;
-    s = $sformatf("Dest MAC: %h,\nSource MAC: %h,\nEth type: %h,\nPayload: %p",
-                dest_mac, src_mac, eth_type, data);
+    s = $sformatf("\nDest MAC: %h,\nSource MAC: %h,\nEth type: %h,\nPayload: %p,\nCRC: %h",
+                dest_mac, src_mac, eth_type, data, crc);
     return s;
   endfunction
 

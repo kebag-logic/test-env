@@ -27,7 +27,7 @@ class ethernet_basic_test extends ethernet_base_test;
     `uvm_info("RUN_PHASE", $sformatf("Starting sequence with %d packets.",seq.num_pkt), UVM_LOW)
     seq.start(env.sequencer);
     // TODO: better solution
-    #25us;
+    #35us;
     phase.drop_objection(this);
   endtask : run_phase
 

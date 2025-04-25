@@ -78,16 +78,22 @@ class ethernet_monitor extends uvm_monitor;
           eth_pkt_collected.eth_type = {byte_array[12], byte_array[13]};
 
           // payload
-          eth_pkt_collected.data = new[byte_array.size() - 14];
-          for(int i=14; i < byte_array.size(); i++)
+          eth_pkt_collected.data = new[byte_array.size() - (14+4)];
+          for(int i=14; i < byte_array.size() - 4; i++)
             eth_pkt_collected.data[i-14] = byte_array[i];
+          
+          // CRC
+          eth_pkt_collected.crc = {byte_array[byte_array.size()-1],
+                                   byte_array[byte_array.size()-2],
+                                   byte_array[byte_array.size()-3],
+                                   byte_array[byte_array.size()-4]};
 
           `uvm_info("ETH_MON", $sformatf("Packet captured: %d bytes..",byte_array.size()), UVM_MEDIUM);
           item_collected_port.write(eth_pkt_collected);
           `uvm_info("ETH_MON", eth_pkt_collected.convert2string(), UVM_MEDIUM);
         end
         else
-          `uvm_info("ETH_MON", $sformatf("Invalid packet captured: %d bytes..",byte_array.size()+6+6+2+4), UVM_MEDIUM);
+          `uvm_info("ETH_MON", $sformatf("Invalid packet captured: %d bytes..",byte_array.size()), UVM_MEDIUM);
     end
   endtask : run_phase
 

@@ -24,15 +24,13 @@ class ethernet_scoreboard extends  uvm_scoreboard;
     ethernet_seq_item act_item;
 
     forever begin
-      if (!expected_fifo.try_get(exp_item)) begin
-        `uvm_info("ETH_SCRBRD", "No expected item available", UVM_MEDIUM)
-        continue;// Skip this iteration if no expected item is available
+      fork begin
+        expected_fifo.get(exp_item);
       end
-
-      if (!actual_fifo.try_get(act_item)) begin
-        `uvm_info("ETH_SCRBRD", "No actual item available", UVM_MEDIUM)
-        continue;
+      begin
+        actual_fifo.get(act_item);
       end
+      join
 
       // Compare the expected and actual items
       if (!compare_items(exp_item, act_item)) begin
@@ -57,6 +55,7 @@ class ethernet_scoreboard extends  uvm_scoreboard;
       return 0;
     end
   end
+  if (exp.crc != act.crc) return 0;
 
   return 1;
 endfunction : compare_items

@@ -24,7 +24,7 @@ class ethernet_env extends uvm_env;
 
     sequencer = ethernet_sequencer::type_id::create("sequencer",this);
     driver = ethernet_axis_driver::type_id::create("driver",this);
-    //scoreboard = ethernet_scoreboard::type_id::create("scoreboard",this);
+    scoreboard = ethernet_scoreboard::type_id::create("scoreboard",this);
     monitor = ethernet_monitor::type_id::create("monitor",this);
     if (sequencer == null)
       `uvm_fatal("ENV", "Failed to create sequencer");
@@ -36,9 +36,9 @@ class ethernet_env extends uvm_env;
     // driver to sequencer
     driver.seq_item_port.connect(sequencer.seq_item_export);
     // driver to scoreboard
-    //driver.tx_ap.connect(scoreboard.expected_fifo.analysis_export);
+    driver.tx_ap.connect(scoreboard.expected_fifo.analysis_export);
     // monitor to scoreboard
-    //monitor.item_collected_port.connect(scoreboard.actual_fifo.analysis_export);
+    monitor.item_collected_port.connect(scoreboard.actual_fifo.analysis_export);
     `uvm_info("[ETH_ENV]","End of connect phase..",UVM_MEDIUM);
   endfunction : connect_phase
 
