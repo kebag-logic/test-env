@@ -5,10 +5,11 @@ module top;
   avtp_stream_subtype avtp_stream_pkt;
   avtp_alter_subtype avtp_alter_pkt;
   avtp_random_subtype avtp_random_pkt;
-  avtp_adp_packet_gen avtp_adp_pkt;
+  avtp_adp_packet_gen avtp_adp_pkt_gen;
 
   avtp_common_hdr_t avtp_common_hdr;
   subtype_t subtype;
+  avtp_adp_t avtp_adp_pkt;
 
   logic [7:0] pkt[$];
 
@@ -54,13 +55,13 @@ module top;
 
     $display("[TOP] : ---------------------TEST CASE-V------------------------------");
     $display("[TOP] : Generating ADP Packet");
-    avtp_adp_pkt = new();
-    subtype = avtp_adp_pkt.subtype_gen();
-    avtp_common_hdr = avtp_adp_pkt.subtype_header_gen();
+    avtp_adp_pkt_gen = new();
+    subtype = avtp_adp_pkt_gen.subtype_gen();
+    avtp_common_hdr = avtp_adp_pkt_gen.subtype_header_gen();
 
     $display("[TOP] : AVTP common header name is %s, the value is 0x%x", avtp_common_hdr.name, avtp_common_hdr.subtype);
-    avtp_adp_pkt.avtp_packet_gen(pkt);
-
+    avtp_adp_pkt = avtp_adp_pkt_gen.adp_packet_gen(pkt);
+  
     for (int i = 0; i < pkt.size(); i++) begin
       $display("THE %dth value of the pkt is 0x%X", i, pkt[i]);
     end

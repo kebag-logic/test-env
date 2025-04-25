@@ -77,7 +77,7 @@ package avtp_control_pkg;
     avtp_common_hdr_t avtp_common_hdr;
     adp_message_type_t adp_message_type;
     bit [4:0] valid_time;
-    bit [10:0] control_data_length;
+    bit [10:0] control_data_length = 11'h56;
     bit64     entity_id;
     bit64     entity_model_id;
     bit32     entity_capabilities;
@@ -89,12 +89,12 @@ package avtp_control_pkg;
     bit32     available_index;
     bit64     gptp_grandmaster_id;
     bit8      gptp_domain_number;
-    bit8      reserved0;
+    bit8      reserved0 = 8'h0;
     bit16     current_configuration_index;
     bit16     identify_control_index;
     bit16     interface_index;
     bit64     association_id;
-    bit32     reserved1;
+    bit32     reserved1 = 32'h0;
   } avtp_adp_t;
 
   
