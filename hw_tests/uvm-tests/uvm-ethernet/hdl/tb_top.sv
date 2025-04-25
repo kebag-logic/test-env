@@ -73,7 +73,7 @@ eth_mac_1g_rgmii_fifo #(
   .rx_fifo_bad_frame(mac_ctrl_if.rx_fifo_bad_frame),
   .rx_fifo_good_frame(mac_ctrl_if.rx_fifo_good_frame),
   .speed(mac_ctrl_if.speed),
-  .cfg_ifg('d1),//mac_ctrl_if.cfg_ifg),
+  .cfg_ifg(mac_ctrl_if.cfg_ifg),
   .cfg_tx_enable(mac_ctrl_if.cfg_tx_enable),
   .cfg_rx_enable(mac_ctrl_if.cfg_rx_enable)
 );

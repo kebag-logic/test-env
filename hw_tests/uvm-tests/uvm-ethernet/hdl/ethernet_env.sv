@@ -14,6 +14,8 @@ class ethernet_env extends uvm_env;
   ethernet_sequencer sequencer;
   ethernet_axis_driver driver;
 
+  virtual mac_ctrl_if mac_ctrl_vif;
+
   function new(string name, uvm_component parent);
     super.new(name,parent);
   endfunction : new
@@ -25,6 +27,8 @@ class ethernet_env extends uvm_env;
     driver = ethernet_axis_driver::type_id::create("driver",this);
     scoreboard = ethernet_scoreboard::type_id::create("scoreboard",this);
     monitor = ethernet_monitor::type_id::create("monitor",this);
+    if(!uvm_config_db #(virtual mac_ctrl_if)::get(this, "","mac_ctrl_vif", mac_ctrl_vif))
+      `uvm_fatal("ETHERNET_DRIVER",{"Error to get virtual interface :",get_full_name(),".vif"});
   endfunction : build_phase
 
   function void connect_phase(uvm_phase phase);
@@ -35,6 +39,9 @@ class ethernet_env extends uvm_env;
     driver.tx_ap.connect(scoreboard.expected_fifo.analysis_export);
     // monitor to scoreboard
     monitor.item_collected_port.connect(scoreboard.actual_fifo.analysis_export);
+    mac_ctrl_vif.cfg_tx_enable = 'd1;
+    mac_ctrl_vif.cfg_rx_enable = 'd1;
+    mac_ctrl_vif.cfg_ifg = 'd12;
   endfunction : connect_phase
 
 endclass : ethernet_env
