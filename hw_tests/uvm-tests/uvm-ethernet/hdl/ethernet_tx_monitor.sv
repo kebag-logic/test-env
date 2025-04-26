@@ -1,13 +1,10 @@
-`ifndef ETHERNET_MONITOR_SV
-`define ETHERNET_MONITOR_SV
+`ifndef ETHERNET_TX_MONITOR_SV
+`define ETHERNET_TX_MONITOR_SV
 
-import ethernet_pkg::*;
-
-class ethernet_monitor extends uvm_monitor;
-  `uvm_component_utils(ethernet_monitor);
+class ethernet_tx_monitor extends uvm_monitor;
+  `uvm_component_utils(ethernet_tx_monitor);
 
   virtual rgmii_if rgmii_vif;
-  ethernet_monitor_dir_t direction;
 
   // analysis port to send the transaction to the scoreboard
   uvm_analysis_port #(ethernet_seq_item) item_collected_port;
@@ -24,9 +21,6 @@ class ethernet_monitor extends uvm_monitor;
     super.build_phase(phase);
     if(!uvm_config_db#(virtual rgmii_if)::get(this,"","rgmii_vif",rgmii_vif))
       `uvm_fatal("ETH_MON","rgmii_vif cannot be found");
-    if (!uvm_config_db#(ethernet_monitor_dir_t)::get(this, "", "direction", direction))
-      `uvm_fatal("ETH_MON", "Failed to get monitor direction");
-    `uvm_info("ETH_MON", $sformatf("Direction = %s", direction.name()), UVM_MEDIUM);
   endfunction : build_phase
 
   virtual task run_phase(uvm_phase phase);
@@ -36,7 +30,7 @@ class ethernet_monitor extends uvm_monitor;
     int byte_count = 0;
 
     forever begin
-      @(posedge direction == ETH_MON_TX ? rgmii_vif.tx_ctl : rgmii_vif.rx_ctl);
+      @(posedge rgmii_vif.tx_ctl);
       // wait for the preamble 7 bytes of 0x55
       repeat(7)begin
         read_rgmii_byte(current_byte,valid_byte);
@@ -57,15 +51,15 @@ class ethernet_monitor extends uvm_monitor;
       byte_array.delete();
       byte_count = 0;
 
-      while(direction == ETH_MON_TX ? rgmii_vif.tx_ctl : rgmii_vif.rx_ctl)begin
+      while(rgmii_vif.tx_ctl)begin
         read_rgmii_byte(current_byte,valid_byte);
         if(valid_byte) begin
           byte_array.push_back(current_byte);
           byte_count++;
         end
       end
-
-      if(byte_array.size() >= 14) begin
+      // TODO : not hardcoded
+      if(byte_array.size() >= 46) begin
         // dest Mac
         eth_pkt_collected.dest_mac = {
           byte_array[0], byte_array[1], byte_array[2],
@@ -87,37 +81,31 @@ class ethernet_monitor extends uvm_monitor;
                                  byte_array[byte_array.size()-2],
                                  byte_array[byte_array.size()-3],
                                  byte_array[byte_array.size()-4]};
-        `uvm_info("ETH_MON", $sformatf("Packet captured: %d bytes..",byte_array.size()), UVM_MEDIUM);
+        `uvm_info("ETH_MON", $sformatf("Packet captured: %d bytes..",byte_array.size()),UVM_MEDIUM);
         item_collected_port.write(eth_pkt_collected);
         `uvm_info("ETH_MON", eth_pkt_collected.convert2string(), UVM_MEDIUM);
       end
       else
-        `uvm_info("ETH_MON", $sformatf("Invalid packet captured: %d bytes..",byte_array.size()), UVM_MEDIUM);
+        `uvm_info("ETH_MON", $sformatf("Invalid packet captured: %d bytes..",byte_array.size()),
+                  UVM_MEDIUM);
     end
   endtask : run_phase
 
   task automatic read_rgmii_byte(output byte data, output bit valid);
-  static int byte_number = 1;
-  bit [3:0] data_h, data_l;
+    bit [3:0] data_h;
+    bit [3:0] data_l;
 
-  if (direction == ETH_MON_TX) begin
     @(posedge rgmii_vif.tx_clk);
       data_l = rgmii_vif.txd;
     @(negedge rgmii_vif.tx_clk);
       data_h = rgmii_vif.txd;
-    valid = rgmii_vif.tx_ctl;
-  end else begin
-    @(posedge rgmii_vif.rx_clk);
-      data_l = rgmii_vif.rxd;
-    @(negedge rgmii_vif.rx_clk);
-      data_h = rgmii_vif.rxd;
-    valid = rgmii_vif.rx_ctl;
-  end
 
-  data = {data_h, data_l};
+    valid = rgmii_vif.tx_ctl;
+    data = {data_h, data_l};
+
 endtask
 
-endclass : ethernet_monitor
+endclass : ethernet_tx_monitor
 
 `endif
 

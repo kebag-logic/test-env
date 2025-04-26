@@ -1,5 +1,7 @@
 `ifndef ETHERNET_SEQ_ITEM_SV
 `define ETHERNET_SEQ_ITEM_SV
+`include "uvm_macros.svh"
+import uvm_pkg::*;
 
 class ethernet_seq_item extends uvm_sequence_item;
 

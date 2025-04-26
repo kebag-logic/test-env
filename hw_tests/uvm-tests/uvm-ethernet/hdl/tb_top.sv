@@ -58,8 +58,8 @@ eth_mac_1g_rgmii_fifo #(
   .rx_axis_tlast(axis_rx.tlast),
   .rx_axis_tuser(axis_rx.tuser),
   .rgmii_rx_clk(rgmii_if.rx_clk),
-  .rgmii_rxd(rgmii_if.rxd),
-  .rgmii_rx_ctl(rgmii_if.rx_ctl),
+  .rgmii_rxd(rgmii_if.txd),
+  .rgmii_rx_ctl(rgmii_if.tx_ctl),
   .rgmii_tx_clk(rgmii_if.tx_clk),
   .rgmii_txd(rgmii_if.txd),
   .rgmii_tx_ctl(rgmii_if.tx_ctl),
@@ -84,7 +84,6 @@ assign axis_tx.aresetn = !logic_rst;
 assign axis_rx.aclk = logic_clk;
 assign axis_rx.aresetn = !logic_rst;
 
-//assign rgmii_if.rx_clk = rgmii_if.tx_clk;
 
 // Clock generation for gtx_clk
 initial begin
@@ -94,6 +93,7 @@ end
 
 initial begin
   rgmii_if.rx_clk = 1'b0;
+  #(T_125 / 4); 
   forever #(T_125 / 2) rgmii_if.rx_clk = ~rgmii_if.rx_clk;
 end
 

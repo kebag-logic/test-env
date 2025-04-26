@@ -41,21 +41,22 @@ class ethernet_scoreboard extends  uvm_scoreboard;
   endtask : run_phase
 
   function bit compare_items(ethernet_seq_item exp, ethernet_seq_item act);
-  // Compare the fields of the two ethernet_seq_item objects
-  if (exp.dest_mac != act.dest_mac) return 0;
-  if (exp.src_mac != act.src_mac) return 0;
-  if (exp.eth_type != act.eth_type) return 0;
-  if (exp.data.size() != act.data.size()) return 0;
+    // Compare the fields of the two ethernet_seq_item objects
+    if (exp.dest_mac != act.dest_mac) return 0;
+    if (exp.src_mac != act.src_mac) return 0;
+    if (exp.eth_type != act.eth_type) return 0;
+    if (exp.data.size() != act.data.size()) return 0;
 
-  // Compare each byte of the data array
-  foreach (exp.data[i]) begin
-    if (exp.data[i] != act.data[i]) begin
-      return 0;
+    // Compare each byte of the data array
+    foreach (exp.data[i]) begin
+      if (exp.data[i] != act.data[i]) begin
+        return 0;
+      end
     end
-  end
-  if (exp.crc != act.crc) return 0;
+    if (exp.crc != act.crc) return 0;
 
-  return 1;
+    return 1;
+    
 endfunction : compare_items
 
 endclass : ethernet_scoreboard
