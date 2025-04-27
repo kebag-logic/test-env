@@ -31,8 +31,8 @@ class axi_stream_driver #(
     @(axis_if.cb);
 
     while(j <= total_bytes-1) begin
+      @(posedge axis_if.cb);
       // Assign the protocol values
-      @(axis_if.cb);
       axis_if.tvalid = 1'd1;
       if (j == total_bytes - 1) axis_if.tlast = 1'd1;
       
@@ -56,9 +56,10 @@ class axi_stream_driver #(
         end
       end
       $display("[INFO][AXI_STREAM_DRIVER] : AXI4-Stream Data is 0x%X", axis_if.tdata);
-      @(axis_if.tready); // Wait for TREADY
+      wait(axis_if.tready);
       j++;
     end
+    @(axis_if.cb);
     axis_if.tdata = '0;
     axis_if.tvalid = '0;
     axis_if.tlast = '0;
