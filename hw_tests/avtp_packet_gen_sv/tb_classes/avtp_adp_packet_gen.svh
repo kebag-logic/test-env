@@ -30,29 +30,38 @@ class avtp_adp_packet_gen extends avtp_control_subtype;
   endfunction
 
   function void avtp_packet_gen(ref logic [7:0] q[$]);
-  
+    super.avtp_packet_gen(q);
   endfunction
 
   function avtp_adp_t adp_packet_gen(ref logic [7:0] q[$]);
-    super.avtp_packet_gen(q);
     avtp_adp.avtp_common_hdr = avtp_common_hdr;
     avtp_adp.adp_message_type = adp_message_type_t'($urandom_range(adp_message_type.first(),adp_message_type.last()));
     avtp_adp.valid_time = $urandom_range(0,31);
     avtp_adp.entity_id = {$urandom, $urandom};
-    // avtp_adp.entity_model_id = {$urandom, $urandom};
-    avtp_adp.entity_model_id = 64'hFFFF_EEEE_CCCC_DDDD;
+    avtp_adp.entity_model_id = {$urandom, $urandom};
 
     q.push_back({avtp_common_hdr.h, avtp_common_hdr.ver, avtp_adp.adp_message_type});
-    tmp = {>>8{avtp_adp.valid_time,avtp_adp.control_data_length}};
-    foreach (tmp[i]) begin
-      q.push_back(tmp[i]);
-    end
-    tmp = {>>8{avtp_adp.entity_id, avtp_adp.entity_model_id}};
-    foreach (tmp[i]) 
-      q.push_back(tmp[i]);
+
+    // -------------------- ERROR -----------------------
+    // The streaming operation halts the VIVADO in GUI!!
+    // tmp = {>>8{avtp_adp.valid_time,avtp_adp.control_data_length}};
+    // foreach (tmp[i]) begin
+    //   q.push_back(tmp[i]);
+    // end
+    // tmp = {>>8{avtp_adp.entity_id, avtp_adp.entity_model_id}};
+    // foreach (tmp[i]) 
+    //   q.push_back(tmp[i]);
     
-    // 48 octet left 
-    // The rest of the fields are randomized for now.
+    q.push_back({avtp_adp.valid_time, avtp_adp.control_data_length[10:8]});
+    q.push_back(avtp_adp.control_data_length[7:0]);
+
+    for (int i = 0; i < 8; i++) begin
+      q.push_back(avtp_adp.entity_id[63-(8*i) -: 8]);
+    end
+    for (int i = 0; i < 8; i++) begin
+      q.push_back(avtp_adp.entity_model_id[63-(8*i)-:8]);
+    end
+    // 48 octet left - The rest of the fields are randomized for now.
     for (int i = 0; i < 48; i++) begin
       q.push_back($urandom_range(0,255));
     end
@@ -87,12 +96,12 @@ class avtp_adp_packet_gen extends avtp_control_subtype;
     avtp_adp.available_index = {q[41],q[40],q[39],q[38]};
     avtp_adp.gptp_grandmaster_id = {q[49],q[48],q[47],q[46],q[45],q[44],q[43],q[42]};
     avtp_adp.gptp_domain_number = q[50];
-    avtp_adp.reserved0 = q[51];
+    // avtp_adp.reserved0 = q[51];
     avtp_adp.current_configuration_index = {q[53],q[52]};
     avtp_adp.identify_control_index = {q[55],q[54]};
     avtp_adp.interface_index = {q[57],q[56]};
     avtp_adp.association_id = {q[65],q[64],q[63],q[62],q[61],q[60],q[59],q[58]};
-    avtp_adp.reserved1 = {q[69],q[68],q[67],q[66]};
+    // avtp_adp.reserved1 = {q[69],q[68],q[67],q[66]};
 
     return avtp_adp;
   endfunction
