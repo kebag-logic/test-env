@@ -20,7 +20,7 @@ class ethernet_tx_monitor extends uvm_monitor;
   function void build_phase(uvm_phase phase);
     super.build_phase(phase);
     if(!uvm_config_db#(virtual rgmii_if)::get(this,"","rgmii_vif",rgmii_vif))
-      `uvm_fatal("ETH_MON","rgmii_vif cannot be found");
+      `uvm_fatal("ETH_TX_MON","rgmii_vif cannot be found");
   endfunction : build_phase
 
   virtual task run_phase(uvm_phase phase);
@@ -35,12 +35,12 @@ class ethernet_tx_monitor extends uvm_monitor;
       repeat(7)begin
         read_rgmii_byte(current_byte,valid_byte);
         if(current_byte != 8'h55 && valid_byte)
-        `uvm_fatal("ETH_MON",$sformatf("Unexpected byte: %02X in the preamble",current_byte));
+        `uvm_fatal("ETH_TX_MON",$sformatf("Unexpected byte: %02X in the preamble",current_byte));
       end
       // check the start frame delimiter
       read_rgmii_byte(current_byte,valid_byte);
       if(current_byte != 8'hd5 && valid_byte)
-        `uvm_fatal("ETH_MON",$sformatf("Unexpected byte: %02X in the SFD",current_byte));
+        `uvm_fatal("ETH_TX_MON",$sformatf("Unexpected byte: %02X in the SFD",current_byte));
 
       // Two ways can be implemented:
       // 1-) Convey preamble and SFD as well to the scoreboard and add these information
@@ -81,12 +81,12 @@ class ethernet_tx_monitor extends uvm_monitor;
                                  byte_array[byte_array.size()-2],
                                  byte_array[byte_array.size()-3],
                                  byte_array[byte_array.size()-4]};
-        `uvm_info("ETH_MON", $sformatf("Packet captured: %d bytes..",byte_array.size()),UVM_MEDIUM);
+        `uvm_info("ETH_TX_MON", $sformatf("Packet captured: %d bytes..",byte_array.size()),
+                  UVM_MEDIUM);
         item_collected_port.write(eth_pkt_collected);
-        `uvm_info("ETH_MON", eth_pkt_collected.convert2string(), UVM_MEDIUM);
       end
       else
-        `uvm_info("ETH_MON", $sformatf("Invalid packet captured: %d bytes..",byte_array.size()),
+        `uvm_info("ETH_TX_MON", $sformatf("Invalid packet captured: %d bytes..",byte_array.size()),
                   UVM_MEDIUM);
     end
   endtask : run_phase

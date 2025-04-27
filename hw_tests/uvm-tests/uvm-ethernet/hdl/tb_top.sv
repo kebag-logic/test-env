@@ -57,7 +57,7 @@ eth_mac_1g_rgmii_fifo #(
   .rx_axis_tready(axis_rx.tready),
   .rx_axis_tlast(axis_rx.tlast),
   .rx_axis_tuser(axis_rx.tuser),
-  .rgmii_rx_clk(rgmii_if.rx_clk),
+  .rgmii_rx_clk(rgmii_if.tx_clk),
   .rgmii_rxd(rgmii_if.txd),
   .rgmii_rx_ctl(rgmii_if.tx_ctl),
   .rgmii_tx_clk(rgmii_if.tx_clk),
@@ -118,6 +118,8 @@ initial begin
   #(T_100 * 10);
   gtx_rst = 1'b0;
   logic_rst = 1'b0;
+  #(T_100 * 5);
+  axis_rx.tready = 'd1;
 end
 
 
