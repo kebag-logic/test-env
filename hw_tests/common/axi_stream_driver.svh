@@ -26,12 +26,10 @@ class axi_stream_driver #(
     number_of_octets = ($size(axis_if.tdata)/8) - 1;
     remainder = (q.size() % (number_of_octets + 1));
     total_bytes = $ceil(($itor(q.size()) / $itor(number_of_octets + 1)));
-    
     // Generate the AXI4-Stream transaction
     @(axis_if.cb);
 
     while(j <= total_bytes-1) begin
-      @(posedge axis_if.cb);
       // Assign the protocol values
       axis_if.tvalid = 1'd1;
       if (j == total_bytes - 1) axis_if.tlast = 1'd1;
@@ -56,10 +54,11 @@ class axi_stream_driver #(
         end
       end
       $display("[INFO][AXI_STREAM_DRIVER] : AXI4-Stream Data is 0x%X", axis_if.tdata);
-      wait(axis_if.tready);
+      wait (axis_if.tready);
+      #1ps;
       j++;
+      @(axis_if.cb);
     end
-    @(axis_if.cb);
     axis_if.tdata = '0;
     axis_if.tvalid = '0;
     axis_if.tlast = '0;
