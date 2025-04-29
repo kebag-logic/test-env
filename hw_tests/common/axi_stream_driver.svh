@@ -28,14 +28,17 @@ class axi_stream_driver #(
     total_bytes = $ceil(($itor(q.size()) / $itor(number_of_octets + 1)));
     // Generate the AXI4-Stream transaction
     @(axis_if.cb);
+    $display("The remainder is %d", remainder);
+    $display("The number_of_octets is %d", number_of_octets);
 
     while(j <= total_bytes-1) begin
       // Assign the protocol values
-      axis_if.tvalid = 1'd1;
-      if (j == total_bytes - 1) axis_if.tlast = 1'd1;
-      
-      if (j == total_bytes) begin // Last transaction - Check the remainder
-        if (remainder != 0) begin 
+      if (j == total_bytes - 1) begin // Last transaction - Check the remainder
+      axis_if.tlast = 1'd1;
+        if (remainder != 0) begin
+          for (int z = 0; z < (number_of_octets+1-remainder); z++) begin
+            axis_if.tkeep[z] = 1'b0;
+          end
           for (int i = number_of_octets; i >= 0; i--) begin
             // Fill with 8'hXX if the data is invalid
             if (i == (number_of_octets - remainder)) axis_if.tdata[i*8+:8] = 8'hXX;
@@ -49,17 +52,19 @@ class axi_stream_driver #(
         end
       end
       else begin // Standard AXI4-Stream tdata assignments
+        axis_if.tvalid = 1'd1;
+        axis_if.tkeep = {TDATA_WIDTH_P/8{1'b1}};
         for (int i = number_of_octets; i >= 0; i--) begin
           axis_if.tdata[i*8+:8] = q.pop_front();
         end
       end
-      $display("[INFO][AXI_STREAM_DRIVER] : AXI4-Stream Data is 0x%X", axis_if.tdata);
       wait (axis_if.tready);
       #1ps;
       j++;
       @(axis_if.cb);
     end
     axis_if.tdata = '0;
+    axis_if.tkeep = '0;
     axis_if.tvalid = '0;
     axis_if.tlast = '0;
   endtask
