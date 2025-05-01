@@ -19,7 +19,9 @@ realtime T_125 =  8.0ns;
 realtime T_100 = 10.0ns; 
 
 // Signals
-logic gtx_clk, gtx_clk90, gtx_rst, logic_clk, logic_rst;
+logic gtx_clk, gtx_clk90, logic_clk;
+
+dut_if dut_if();
 
 axi_stream_if #(
   .TDATA(AXIS_TDATA_WIDTH),
@@ -42,9 +44,9 @@ eth_mac_1g_rgmii_fifo #(
 ) DUT (
   .gtx_clk(gtx_clk),
   .gtx_clk90(gtx_clk90),
-  .gtx_rst(gtx_rst),
+  .gtx_rst(dut_if.gtx_rst),
   .logic_clk(logic_clk),
-  .logic_rst(logic_rst),
+  .logic_rst(dut_if.logic_rst),
   .tx_axis_tdata (axis_tx.tdata ),
   .tx_axis_tkeep (axis_tx.tkeep ),
   .tx_axis_tvalid(axis_tx.tvalid),
@@ -79,10 +81,10 @@ eth_mac_1g_rgmii_fifo #(
 );
 
 assign axis_tx.aclk = logic_clk;
-assign axis_tx.aresetn = !logic_rst;
+assign axis_tx.aresetn = !dut_if.logic_rst;
 
 assign axis_rx.aclk = logic_clk;
-assign axis_rx.aresetn = !logic_rst;
+assign axis_rx.aresetn = !dut_if.logic_rst;
 
 
 // Clock generation for gtx_clk
@@ -113,12 +115,6 @@ end
 
 // Reset signals
 initial begin
-  gtx_rst = 1'b1;
-  logic_rst = 1'b1;
-  #(T_100 * 10);
-  gtx_rst = 1'b0;
-  logic_rst = 1'b0;
-  #(T_100 * 5);
   axis_rx.tready = 'd1;
 end
 
@@ -151,6 +147,7 @@ initial begin
   uvm_config_db #(virtual axi_stream_if)::set(null,"*","axis_rx_vif",axis_rx);
   uvm_config_db #(virtual rgmii_if)::set(null,"*","rgmii_vif",rgmii_if);
   uvm_config_db #(virtual mac_ctrl_if)::set(null,"*","mac_ctrl_vif",mac_ctrl_if);
+  uvm_config_db #(virtual dut_if)::set(null,"*","dut_if",dut_if);
   run_test();
   $fclose(fd_axis_data);
 end

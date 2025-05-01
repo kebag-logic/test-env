@@ -1,6 +1,7 @@
 `include "ethernet_scoreboard.sv"
 `include "ethernet_tx_agent.sv"
 `include "ethernet_rx_agent.sv"
+`include "reset_sequence.sv"
 `ifndef ETHERNET_ENV_SV
 `define ETHERNET_ENV_SV
 

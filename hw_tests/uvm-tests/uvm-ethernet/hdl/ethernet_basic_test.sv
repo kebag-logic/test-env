@@ -4,6 +4,7 @@ class ethernet_basic_test extends ethernet_base_test;
   `uvm_component_utils(ethernet_basic_test);
 
   ethernet_sequence seq;
+  reset_sequence reset_seq;
 
   function new(string name = "ethernet_basic_test", uvm_component parent = null);
     super.new(name,parent);
@@ -16,10 +17,14 @@ class ethernet_basic_test extends ethernet_base_test;
     seq = ethernet_sequence::type_id::create("seq");
     if(seq == null)
       `uvm_fatal("TEST", "tehere is no seq..");
+    reset_seq = reset_sequence::type_id::create("reset_seq");
+    if(reset_seq == null)
+      `uvm_fatal("TEST", "tehere is no reset_seq..");
   endfunction : build_phase
 
   task run_phase(uvm_phase phase);
-    phase.raise_objection(this);  
+    phase.raise_objection(this);
+    reset_seq.start(null);
     seq.num_pkt = 5;
     `uvm_info("RUN_PHASE", $sformatf("Starting sequence with %0d packets.",seq.num_pkt), UVM_LOW)
     seq.start(env.eth_tx_agent.sequencer);
