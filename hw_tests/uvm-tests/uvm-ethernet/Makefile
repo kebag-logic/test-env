@@ -21,7 +21,7 @@ VERILOG_INCLUDE_DIRS = hdl ${UVM_ROOT}
 # -------------------------------------
 # Compilation/simulation configuration
 # -------------------------------------
-SIM_NAME ?= ethernet_basic_test
+SIM_NAME ?= ethernet_uvm_sim
 SIM_DIR ?= $(SIM_NAME)-sim
 TEMPFILE := $(shell mktemp)
 COMPILE_ARGS += --output-groups $(NPROC) -DUVM_NO_DPI
@@ -38,6 +38,13 @@ WARNING_ARGS += -Wno-lint \
 	-Wno-MULTIDRIVEN
 
 # -------------------------------------
+# TEST LISTS
+# -------------------------------------
+TESTS = \
+  ethernet_basic_test \
+  inter_frame_reset_test
+
+# -------------------------------------
 # Make UVM test with Verilator
 # -------------------------------------
 $(SIM_DIR)/$(SIM_NAME).mk: $(wildcard hdl/*.sv)
@@ -48,6 +55,18 @@ $(SIM_DIR)/$(SIM_NAME).mk: $(wildcard hdl/*.sv)
 
 $(SIM_DIR)/$(SIM_NAME): $(SIM_DIR)/$(SIM_NAME).mk
 	$(MAKE) -j${NPROC} -C $(SIM_DIR) $(BUILD_ARGS) -f $(SIM_NAME).mk
+
+run_test:
+	@echo "Running UVM test: $(UVM_TEST)"
+	$(SIM_DIR)/$(SIM_NAME) +UVM_TESTNAME=$(UVM_TEST) | tee $(TEMPFILE)
+	@grep "^UVM_ERROR\s*:\s*0$$" $(TEMPFILE) -q
+	@grep "^UVM_FATAL\s*:\s*0$$" $(TEMPFILE) -q
+
+run_all_tests: $(SIM_DIR)/$(SIM_NAME)
+	@for test in $(TESTS); do \
+	  echo "Running $$test..."; \
+	  make run_test UVM_TEST=$$test || exit 1; \
+	done
 
 simulate: $(SIM_DIR)/$(SIM_NAME).mk $(SIM_DIR)/$(SIM_NAME)
 	$(SIM_DIR)/$(SIM_NAME) +UVM_TESTNAME=$(UVM_TEST) | tee $(TEMPFILE)
