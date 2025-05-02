@@ -12,8 +12,8 @@ module tb_top;
 // Parameters
 parameter AXIS_TDATA_WIDTH = 64;
 parameter AXIS_TUSER_WIDTH = 1;
-parameter TX_FIFO_DEPTH = 4096;
-parameter RX_FIFO_DEPTH = 4096;
+parameter TX_FIFO_DEPTH = 32768;
+parameter RX_FIFO_DEPTH = 32768;
 
 realtime T_125 =  8.0ns;
 realtime T_100 = 10.0ns; 
