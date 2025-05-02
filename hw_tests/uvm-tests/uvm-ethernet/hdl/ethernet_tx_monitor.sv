@@ -10,6 +10,12 @@ class ethernet_tx_monitor extends uvm_monitor;
   uvm_analysis_port #(ethernet_seq_item) item_collected_port;
 
   ethernet_seq_item eth_pkt_collected;
+  realtime start_time = -1;
+  realtime end_time;
+  int total_bytes;
+  real duration_ns;
+  real tp_mbps;
+  int pkt_number;
 
   function new(string name, uvm_component parent);
     super.new(name,parent);
@@ -51,6 +57,9 @@ class ethernet_tx_monitor extends uvm_monitor;
       byte_array.delete();
       byte_count = 0;
 
+      if(start_time <0)
+        start_time = $realtime;
+
       while(rgmii_vif.tx_ctl)begin
         read_rgmii_byte(current_byte,valid_byte);
         if(valid_byte) begin
@@ -65,6 +74,7 @@ class ethernet_tx_monitor extends uvm_monitor;
           byte_array[0], byte_array[1], byte_array[2],
           byte_array[3], byte_array[4], byte_array[5]
         };
+        eth_pkt_collected.end_time = $realtime;
         // source Mac
         eth_pkt_collected.src_mac = {
           byte_array[6], byte_array[7], byte_array[8],
@@ -81,9 +91,12 @@ class ethernet_tx_monitor extends uvm_monitor;
                                  byte_array[byte_array.size()-2],
                                  byte_array[byte_array.size()-3],
                                  byte_array[byte_array.size()-4]};
-        `uvm_info("ETH_TX_MON", $sformatf("Packet captured: %d bytes..",byte_array.size()),
+        `uvm_info("ETH_TX_MON", $sformatf("%d th Packet captured: %d bytes..",pkt_number,
+                                 byte_array.size()),
                   UVM_MEDIUM);
         item_collected_port.write(eth_pkt_collected);
+        total_bytes += eth_pkt_collected.data.size();
+        pkt_number += 1;
       end
       else
         `uvm_info("ETH_TX_MON", $sformatf("Invalid packet captured: %d bytes..",byte_array.size()),
@@ -103,7 +116,15 @@ class ethernet_tx_monitor extends uvm_monitor;
     valid = rgmii_vif.tx_ctl;
     data = {data_h, data_l};
 
-endtask
+  endtask
+
+  function void report_phase(uvm_phase phase);
+    end_time = $realtime;
+    duration_ns = end_time - start_time;
+    tp_mbps = (total_bytes * 8.0) / duration_ns;
+    `uvm_info("ETH_TX_MON",$sformatf("TX Throughput: %0.2f Mbps over %0.2f us",
+              tp_mbps * 1000.0, duration_ns / 1000.0), UVM_LOW);
+  endfunction : report_phase
 
 endclass : ethernet_tx_monitor
 

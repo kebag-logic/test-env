@@ -12,6 +12,9 @@ class ethernet_seq_item extends uvm_sequence_item;
   bit [31:0] crc;
   bit is_jumbo;
 
+  realtime start_time;
+  realtime end_time;
+
   constraint c_payload_length { 
     if(!is_jumbo) data.size() inside {[46:1500]};
     else data.size() inside {[1501:9000]};

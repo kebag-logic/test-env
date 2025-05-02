@@ -37,6 +37,8 @@ class ethernet_scoreboard extends  uvm_scoreboard;
       end else begin
         `uvm_info("ETH_SCRBRD", "Packet match!", UVM_MEDIUM);
       end
+      `uvm_info("ETH_SCRBRD",$sformatf("Latency of packet is %0.2f us ",
+                (act_item.end_time - exp_item.start_time)/1000.0),UVM_MEDIUM);
     end
   endtask : run_phase
 

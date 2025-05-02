@@ -14,6 +14,7 @@ class ethernet_env extends uvm_env;
   ethernet_rx_agent eth_rx_agent;
 
   virtual mac_ctrl_if mac_ctrl_vif;
+  int cfg_ifg_val;
 
   function new(string name, uvm_component parent);
     super.new(name,parent);
@@ -50,10 +51,15 @@ class ethernet_env extends uvm_env;
     // monitor to scoreboard
     eth_rx_agent.rx_monitor.rx_ap.connect(rx_scoreboard.actual_fifo.analysis_export);
 
+    if(!uvm_config_db#(int)::get(this,"","cfg_ifg", cfg_ifg_val)) begin
+      cfg_ifg_val = 12;
+      `uvm_info("ETHERNET_ENV",$sformatf("Default IFG value selected : %d", cfg_ifg_val),UVM_MEDIUM);
+    end
+
     // Move to config pkg or randomize
     mac_ctrl_vif.cfg_tx_enable = 'd1;
     mac_ctrl_vif.cfg_rx_enable = 'd1;
-    mac_ctrl_vif.cfg_ifg = 'd12;
+    mac_ctrl_vif.cfg_ifg = cfg_ifg_val;
   endfunction : connect_phase
 
 endclass : ethernet_env

@@ -12,11 +12,11 @@ module tb_top;
 // Parameters
 parameter AXIS_TDATA_WIDTH = 64;
 parameter AXIS_TUSER_WIDTH = 1;
-parameter TX_FIFO_DEPTH = 32768;
-parameter RX_FIFO_DEPTH = 32768;
+parameter TX_FIFO_DEPTH = 131072;
+parameter RX_FIFO_DEPTH = 131072;
 
 realtime T_125 =  8.0ns;
-realtime T_100 = 10.0ns; 
+realtime T_100 = 5.0ns; 
 
 // Signals
 logic gtx_clk, gtx_clk90, logic_clk;

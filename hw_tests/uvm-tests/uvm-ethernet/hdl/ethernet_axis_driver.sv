@@ -68,7 +68,9 @@ class ethernet_axis_driver extends uvm_driver #(ethernet_seq_item);
         if((i+j) < bytes.size())
           word[j*8+:8] = bytes[i+j];
       end
-
+      if(i==0)begin
+        item.start_time = $realtime;
+      end
       drive_axis_word(word, ((i+8) >= bytes.size()),
                     ((i+8) >= bytes.size() ? bytes.size() - i : 8));
     end
