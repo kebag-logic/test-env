@@ -1,3 +1,5 @@
+`timescale 1ps/1ps
+
 `include "uvm_pkg.sv"
 
 import uvm_pkg::*;
@@ -16,10 +18,13 @@ parameter TX_FIFO_DEPTH = 131072;
 parameter RX_FIFO_DEPTH = 131072;
 
 realtime T_125 =  8.0ns;
-realtime T_100 = 5.0ns; 
+realtime T_200 = 5.0ns; 
 
 // Signals
 logic gtx_clk, gtx_clk90, logic_clk;
+realtime jitter;
+realtime delay;
+int skew_max;
 
 dut_if dut_if();
 
@@ -86,12 +91,59 @@ assign axis_tx.aresetn = !dut_if.logic_rst;
 assign axis_rx.aclk = logic_clk;
 assign axis_rx.aresetn = !dut_if.logic_rst;
 
+string test_name;
+initial begin
+  // Try to get the test name from the command-line argument
+  if (!$value$plusargs("UVM_TESTNAME=%s", test_name)) begin
+    $display("UVM_TESTNAME not set!");
+  end else begin
+    $display("Detected test: %s", test_name);
+  end
 
-// Clock generation for gtx_clk
+  if (test_name == "ethernet_tx_throughput_test") begin
+    skew_max = 0;
+  end else begin
+    skew_max = 20;
+  end
+  $display("skew_max set to %0d", skew_max);
+end
+
+task automatic generate_jittery_clk(
+  ref logic clk,
+  realtime base_period_ps,
+  int jitter_range_ps
+);
+  real jitter;
+  int delay;
+  clk = 1'b0;
+    forever begin
+      jitter = $urandom_range(0, jitter_range_ps) * 1.0;
+      if ($urandom % 2) jitter = -jitter;
+
+      delay = $rtoi((base_period_ps / 2.0) + jitter);
+      #(delay) clk = ~clk;
+    end
+endtask
+
 initial begin
   gtx_clk = 1'b0;
-  forever #(T_125 / 2) gtx_clk = ~gtx_clk;
+  generate_jittery_clk(gtx_clk, T_125, skew_max);
 end
+
+// // In order to see jittered clock uncomment following code snippet
+// time prev_time;
+// time curr_time;
+
+// initial begin
+//   prev_time = $time;
+//   @(posedge gtx_clk);
+//   forever begin
+//     @(posedge gtx_clk);
+//     curr_time = $time;
+//     $display("Time between edges: %0t ps", curr_time - prev_time);
+//     prev_time = curr_time;
+//   end
+// end
 
 initial begin
   rgmii_if.rx_clk = 1'b0;
@@ -102,14 +154,15 @@ end
 // Clock generation for logic_clk
 initial begin
   logic_clk = 1'b0;
-  forever #(T_100 / 2) logic_clk = ~logic_clk;
+  #(1ns);
+  generate_jittery_clk(logic_clk, T_200, skew_max);
 end
 
 // Clock generation for gtx_clk90 (90 degrees out of phase with gtx_clk)
 initial begin
   gtx_clk90 = 1'b0;
   #(T_125 / 4); // Phase shift to make gtx_clk90 90 degrees out of phase with gtx_clk
-  forever #(T_125 / 2) gtx_clk90 = ~gtx_clk90;
+  generate_jittery_clk(gtx_clk90, T_125, skew_max);
 end
 
 
