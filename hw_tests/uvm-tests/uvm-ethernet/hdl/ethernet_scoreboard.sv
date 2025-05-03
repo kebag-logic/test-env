@@ -7,6 +7,8 @@ class ethernet_scoreboard extends  uvm_scoreboard;
   uvm_tlm_analysis_fifo #(ethernet_seq_item) expected_fifo; // from driver
   uvm_tlm_analysis_fifo #(ethernet_seq_item) actual_fifo; // from monitor
 
+  realtime latency;
+
   function new(string name, uvm_component parent);
     super.new(name, parent);
   endfunction : new
@@ -37,8 +39,10 @@ class ethernet_scoreboard extends  uvm_scoreboard;
       end else begin
         `uvm_info("ETH_SCRBRD", "Packet match!", UVM_MEDIUM);
       end
-      `uvm_info("ETH_SCRBRD",$sformatf("Latency of packet is %0.2f us ",
-                (act_item.end_time - exp_item.start_time)/1000.0),UVM_MEDIUM);
+      latency = act_item.end_time - exp_item.start_time;
+      if(latency > 0)
+        `uvm_info("ETH_SCRBRD",$sformatf("Latency of packet is %0.2f us ",
+                  latency / 1000.0),UVM_MEDIUM);
     end
   endtask : run_phase
 

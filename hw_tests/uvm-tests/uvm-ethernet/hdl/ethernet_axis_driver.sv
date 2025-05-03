@@ -34,10 +34,11 @@ class ethernet_axis_driver extends uvm_driver #(ethernet_seq_item);
       $cast(cloned_item,item.clone());
       raw_crc_pkt_ap.write(item);
       cloned_item.crc = calculate_crc(cloned_item);
-      tx_ap.write(cloned_item); // to the scoreboard
       `uvm_info("ETHERNET_DRIVER", "Got item, transmitting...",UVM_MEDIUM)
       send_ethernet_frame(item);
       seq_item_port.item_done();
+      cloned_item.start_time = item.start_time;
+      tx_ap.write(cloned_item); // to the scoreboard
     end
   endtask
 

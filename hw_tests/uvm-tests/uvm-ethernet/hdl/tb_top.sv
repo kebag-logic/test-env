@@ -122,9 +122,6 @@ end
 initial begin
   $dumpfile("output.vcd");
   $dumpvars(0,tb_top);
-  $dumpvars(0, axis_tx.tdata);
-  $dumpvars(0, axis_tx.tvalid);
-  $dumpvars(0, axis_tx.tready);
 end
 
 int fd_axis_data;

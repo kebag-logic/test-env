@@ -59,7 +59,7 @@ class ethernet_tx_monitor extends uvm_monitor;
 
       if(start_time <0)
         start_time = $realtime;
-
+      eth_pkt_collected.end_time = $realtime;
       while(rgmii_vif.tx_ctl)begin
         read_rgmii_byte(current_byte,valid_byte);
         if(valid_byte) begin
@@ -74,7 +74,7 @@ class ethernet_tx_monitor extends uvm_monitor;
           byte_array[0], byte_array[1], byte_array[2],
           byte_array[3], byte_array[4], byte_array[5]
         };
-        eth_pkt_collected.end_time = $realtime;
+         
         // source Mac
         eth_pkt_collected.src_mac = {
           byte_array[6], byte_array[7], byte_array[8],

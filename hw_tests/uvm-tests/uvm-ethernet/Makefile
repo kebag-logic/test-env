@@ -43,7 +43,8 @@ WARNING_ARGS += -Wno-lint \
 TESTS = \
   ethernet_basic_test \
   inter_frame_reset_test \
-	ethernet_jumbo_frame_test
+	ethernet_jumbo_frame_test \
+	ethernet_tx_throughput_test
 
 # -------------------------------------
 # Make UVM test with Verilator
