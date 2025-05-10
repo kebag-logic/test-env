@@ -25,6 +25,7 @@ logic gtx_clk, gtx_clk90, logic_clk;
 realtime jitter;
 realtime delay;
 int skew_max;
+int skew_prob;
 
 dut_if dut_if();
 
@@ -103,7 +104,8 @@ initial begin
   if (test_name == "ethernet_tx_throughput_test") begin
     skew_max = 0;
   end else begin
-    skew_max = 20;
+    skew_max = 200;
+    skew_prob = 10;
   end
   $display("skew_max set to %0d", skew_max);
 end
@@ -111,23 +113,72 @@ end
 task automatic generate_jittery_clk(
   ref logic clk,
   realtime base_period_ps,
-  int jitter_range_ps
+  int jitter_range_ps,
+  int jitter_prob_percent  // 0 to 100
 );
   real jitter;
   int delay;
   clk = 1'b0;
     forever begin
-      jitter = $urandom_range(0, jitter_range_ps) * 1.0;
-      if ($urandom % 2) jitter = -jitter;
+      if($urandom_range(0,99) < jitter_prob_percent) begin
+        jitter = $urandom_range(0, jitter_range_ps) * 1.0;
+        if ($urandom % 2) jitter = -jitter;
+      end else begin
+        jitter = 0;
+      end
 
       delay = $rtoi((base_period_ps / 2.0) + jitter);
       #(delay) clk = ~clk;
     end
 endtask
 
+// Queue to share jitter between clocks
+realtime jitter_q[$];
+
+task automatic generate_jittered_clk_pair(
+  realtime base_period_ps,
+  int jitter_range_ps,
+  int jitter_prob_percent
+);
+  realtime jitter;
+  int delay_half;
+  bit apply_jitter;
+
+  // gtx_clk generation
+  fork
+    forever begin
+      apply_jitter = ($urandom_range(0, 99) < jitter_prob_percent);
+      if (apply_jitter) begin
+        jitter = $urandom_range(0, jitter_range_ps);
+        if ($urandom % 2) jitter = -jitter;
+      end else begin
+        jitter = 0;
+      end
+
+      delay_half = $rtoi((base_period_ps / 2.0) + jitter);
+      jitter_q.push_back(delay_half);
+      #(delay_half);
+      gtx_clk = ~gtx_clk;
+    end
+
+    // gtx_clk90 generation
+    begin
+      #(base_period_ps / 4.0);
+      forever begin
+        int jitter_used;
+        wait (jitter_q.size() > 0);
+        jitter_used = jitter_q.pop_front();
+        #(jitter_used);
+        gtx_clk90 = ~gtx_clk90;
+      end
+    end
+  join_none
+endtask
+
 initial begin
   gtx_clk = 1'b0;
-  generate_jittery_clk(gtx_clk, T_125, skew_max);
+  gtx_clk90 = 1'b0;
+  generate_jittered_clk_pair(T_125, skew_max, skew_prob);
 end
 
 // // In order to see jittered clock uncomment following code snippet
@@ -155,16 +206,8 @@ end
 initial begin
   logic_clk = 1'b0;
   #(1ns);
-  generate_jittery_clk(logic_clk, T_200, skew_max);
+  generate_jittery_clk(logic_clk, T_200, skew_max, skew_prob);
 end
-
-// Clock generation for gtx_clk90 (90 degrees out of phase with gtx_clk)
-initial begin
-  gtx_clk90 = 1'b0;
-  #(T_125 / 4); // Phase shift to make gtx_clk90 90 degrees out of phase with gtx_clk
-  generate_jittery_clk(gtx_clk90, T_125, skew_max);
-end
-
 
 // Reset signals
 initial begin
