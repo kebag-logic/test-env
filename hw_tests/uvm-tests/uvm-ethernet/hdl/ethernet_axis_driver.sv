@@ -25,6 +25,7 @@ class ethernet_axis_driver extends uvm_driver #(ethernet_seq_item);
   task run_phase(uvm_phase phase);
     ethernet_seq_item item;
     ethernet_seq_item cloned_item;
+    ethernet_seq_item rx_sc_cloned_item;
 
     @(posedge axis_tx_vif.tready);
     repeat (5) @(posedge axis_tx_vif.aclk);
@@ -32,7 +33,10 @@ class ethernet_axis_driver extends uvm_driver #(ethernet_seq_item);
     forever begin
       seq_item_port.get_next_item(item);
       $cast(cloned_item,item.clone());
-      raw_crc_pkt_ap.write(item);
+      $cast(rx_sc_cloned_item,item.clone());
+      padding_ethernet_frame(rx_sc_cloned_item);
+      padding_ethernet_frame(cloned_item);
+      raw_crc_pkt_ap.write(rx_sc_cloned_item);
       cloned_item.crc = calculate_crc(cloned_item);
       `uvm_info("ETHERNET_DRIVER", "Got item, transmitting...",UVM_MEDIUM)
       send_ethernet_frame(item);
@@ -40,6 +44,19 @@ class ethernet_axis_driver extends uvm_driver #(ethernet_seq_item);
       cloned_item.start_time = item.start_time;
       tx_ap.write(cloned_item); // to the scoreboard
     end
+  endtask
+
+  task automatic padding_ethernet_frame(ethernet_seq_item item);
+    if (item.data.size() < 46) begin
+      int old_size = item.data.size();
+      int pad_size = 46 - old_size;
+      bit [7:0] pad_data[] = new[pad_size];
+      foreach(pad_data[i])
+        pad_data[i] = 8'h00;
+      item.data = { item.data, pad_data };
+    end
+    else
+      item.data = item.data;
   endtask
 
   task automatic send_ethernet_frame(ethernet_seq_item item);

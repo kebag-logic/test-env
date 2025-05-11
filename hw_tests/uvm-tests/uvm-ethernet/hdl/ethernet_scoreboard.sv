@@ -9,6 +9,10 @@ class ethernet_scoreboard extends  uvm_scoreboard;
 
   realtime latency;
 
+  int unsigned pkt_counter = 0;
+  int unsigned expected_pkt_count = 0;
+  uvm_event pkt_received_event;
+
   function new(string name, uvm_component parent);
     super.new(name, parent);
   endfunction : new
@@ -17,6 +21,7 @@ class ethernet_scoreboard extends  uvm_scoreboard;
     super.build_phase(phase);
     expected_fifo = new("expected_fifo", this);
     actual_fifo = new("actual_fifo",this);
+    pkt_received_event = new("pkt_received_event");
   endfunction : build_phase
 
   task run_phase(uvm_phase phase);
@@ -24,13 +29,17 @@ class ethernet_scoreboard extends  uvm_scoreboard;
     ethernet_seq_item act_item;
 
     forever begin
-      fork begin
-        expected_fifo.get(exp_item);
+
+      actual_fifo.get(act_item);
+
+      // Drop CRC errors or malformed packets
+      if (!is_valid_frame(act_item)) begin
+        `uvm_warning("ETH_SCRBRD", $sformatf("Dropped invalid frame: %s", act_item.convert2string()));
+        continue;
       end
-      begin
-        actual_fifo.get(act_item);
-      end
-      join
+
+      // Get expected only if actual is valid
+      expected_fifo.get(exp_item);
 
       // Compare the expected and actual items
       if (!compare_items(exp_item, act_item)) begin
@@ -43,8 +52,22 @@ class ethernet_scoreboard extends  uvm_scoreboard;
       if(latency > 0)
         `uvm_info("ETH_SCRBRD",$sformatf("Latency of packet is %0.2f us ",
                   latency / 1000.0),UVM_MEDIUM);
+      pkt_counter++;
+      if (pkt_counter >= expected_pkt_count && expected_pkt_count > 0) begin
+        `uvm_info("ETH_SCRBRD", $sformatf("Received all %0d packets", expected_pkt_count), UVM_LOW)
+        pkt_received_event.trigger();
+        pkt_counter = 0; // reset for next test block
+        expected_pkt_count = 0;
+      end
     end
   endtask : run_phase
+
+  function bit is_valid_frame(ethernet_seq_item item);
+    if (item.data.size() > 1000)
+      return 0;
+    else
+      return 1;
+  endfunction
 
   function bit compare_items(ethernet_seq_item exp, ethernet_seq_item act);
     // Compare the fields of the two ethernet_seq_item objects

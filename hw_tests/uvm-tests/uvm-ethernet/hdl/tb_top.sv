@@ -92,22 +92,9 @@ assign axis_tx.aresetn = !dut_if.logic_rst;
 assign axis_rx.aclk = logic_clk;
 assign axis_rx.aresetn = !dut_if.logic_rst;
 
-string test_name;
 initial begin
-  // Try to get the test name from the command-line argument
-  if (!$value$plusargs("UVM_TESTNAME=%s", test_name)) begin
-    $display("UVM_TESTNAME not set!");
-  end else begin
-    $display("Detected test: %s", test_name);
-  end
-
-  if (test_name == "ethernet_tx_throughput_test") begin
-    skew_max = 0;
-  end else begin
     skew_max = 200;
     skew_prob = 10;
-  end
-  $display("skew_max set to %0d", skew_max);
 end
 
 task automatic generate_jittery_clk(

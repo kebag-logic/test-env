@@ -5,6 +5,7 @@ class ethernet_sequence extends uvm_sequence #(ethernet_seq_item);
 
   int num_pkt = 1;
   bit is_jumbo = 0;
+  bit is_invalid_frame = 0;
 
   function new(string name = "ethernet_sequence");
     super.new(name);
@@ -20,6 +21,7 @@ class ethernet_sequence extends uvm_sequence #(ethernet_seq_item);
       pkt.src_mac = 48'hCAFECAFECAFE;
       pkt.eth_type = 16'h0800;
       pkt.is_jumbo = is_jumbo;
+      pkt.is_invalid_frame = is_invalid_frame;
       // Randomize payload length and content
       if (!pkt.randomize()) begin
         `uvm_error("ETH_SEQ", "Randomization failed for ethernet_seq_item")
