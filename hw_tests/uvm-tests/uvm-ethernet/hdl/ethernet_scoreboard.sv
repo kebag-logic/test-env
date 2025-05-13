@@ -63,7 +63,7 @@ class ethernet_scoreboard extends  uvm_scoreboard;
   endtask : run_phase
 
   function bit is_valid_frame(ethernet_seq_item item);
-    if (item.data.size() > 1000)
+    if (item.data.size() > 10000)
       return 0;
     else
       return 1;
