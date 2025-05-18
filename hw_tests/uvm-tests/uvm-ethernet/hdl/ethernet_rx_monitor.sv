@@ -5,6 +5,9 @@ import uvm_pkg::*;
 `ifndef ETHERNET_RX_MONITOR_SV
 `define ETHERNET_RX_MONITOR_SV
 
+`include "ethernet_type_pkg.sv"
+import ethernet_type_pkg::*;
+
 class ethernet_rx_monitor extends uvm_monitor;
   `uvm_component_utils(ethernet_rx_monitor);
 
@@ -40,7 +43,7 @@ class ethernet_rx_monitor extends uvm_monitor;
     end
 
     if(tlast)begin
-      if (data_buffer.size() >= 46) begin
+      if (data_buffer.size() >= MIN_ETH_PAYLOAD) begin
         ethernet_seq_item pkt;
         pkt = ethernet_seq_item::type_id::create("pkt");
       

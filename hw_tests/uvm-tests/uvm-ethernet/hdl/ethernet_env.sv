@@ -60,7 +60,6 @@ class ethernet_env extends uvm_env;
     end
 
     mac_status_mon.mac_if = mac_ctrl_vif;
-    // Move to config pkg or randomize
     mac_ctrl_vif.cfg_tx_enable = 'd1;
     mac_ctrl_vif.cfg_rx_enable = 'd1;
     mac_ctrl_vif.cfg_ifg = cfg_ifg_val;

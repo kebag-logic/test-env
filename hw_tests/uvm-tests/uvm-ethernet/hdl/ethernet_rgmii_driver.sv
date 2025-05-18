@@ -140,8 +140,8 @@ function void corrupt_data();
 endfunction
 
 function void corrupt_crc();
-  if (frame.size() >= 4)
-    corrupt_bytes(frame.size() - 4, 4);
+  if (frame.size() >= FCS_LEN)
+    corrupt_bytes(frame.size() - FCS_LEN, 4);
 endfunction
 
 function void corrupt_bytes(int start_idx, int num_bytes);

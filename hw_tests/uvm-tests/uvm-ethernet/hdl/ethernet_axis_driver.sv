@@ -3,6 +3,8 @@ import uvm_pkg::*;
 `include "ethernet_seq_item.sv"
 `ifndef ETHERNET_AXIS_DRIVER_SV
 `define ETHERNET_AXIS_DRIVER_SV
+`include "ethernet_type_pkg.sv"
+import ethernet_type_pkg::*;
 class ethernet_axis_driver extends uvm_driver #(ethernet_seq_item);
   `uvm_component_utils(ethernet_axis_driver)
   
@@ -23,27 +25,28 @@ class ethernet_axis_driver extends uvm_driver #(ethernet_seq_item);
 
   task run_phase(uvm_phase phase);
     ethernet_seq_item item;
-    ethernet_seq_item cloned_item;
+    //ethernet_seq_item cloned_item;
 
     @(posedge axis_tx_vif.tready);
     repeat (5) @(posedge axis_tx_vif.aclk);
 
     forever begin
       seq_item_port.get_next_item(item);
-      $cast(cloned_item,item.clone());
+      //$cast(cloned_item,item.clone());
       `uvm_info("ETHERNET_TX_DRIVER", "Got item, transmitting...",UVM_MEDIUM)
       send_ethernet_frame(item);
+      
+      item.start_time = item.start_time;
+      padding_ethernet_frame(item);
+      tx_ap.write(item); // to the scoreboard
       seq_item_port.item_done();
-      cloned_item.start_time = item.start_time;
-      padding_ethernet_frame(cloned_item);
-      tx_ap.write(cloned_item); // to the scoreboard
     end
   endtask : run_phase
 
   task automatic padding_ethernet_frame(ethernet_seq_item item);
-    if (item.data.size() < 46) begin
+    if (item.data.size() < MIN_ETH_PAYLOAD) begin
       int old_size = item.data.size();
-      int pad_size = 46 - old_size;
+      int pad_size = MIN_ETH_PAYLOAD - old_size;
       bit [7:0] pad_data[] = new[pad_size];
       foreach(pad_data[i])
         pad_data[i] = 8'h00;

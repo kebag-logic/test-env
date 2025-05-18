@@ -18,7 +18,8 @@ task run_phase(uvm_phase phase);
   seq.is_jumbo = 1;
   env.tx_scoreboard.expected_pkt_count = seq.num_pkt;
   env.mac_status_mon.expected_rx_count = seq.num_pkt;
-  `uvm_info("RUN_PHASE", $sformatf("Starting JUMBO sequence with %0d packets.", seq.num_pkt), UVM_LOW)
+  `uvm_info("RUN_PHASE", $sformatf("Starting JUMBO sequence with %0d packets.", seq.num_pkt),
+              UVM_LOW);
   seq.start(env.eth_tx_agent.tx_sequencer);
   seq.start(env.eth_rx_agent.rx_sequencer);
 
@@ -36,7 +37,8 @@ task run_phase(uvm_phase phase);
   seq.num_pkt = 15;
   env.tx_scoreboard.expected_pkt_count = seq.num_pkt;
   env.mac_status_mon.expected_rx_count = seq.num_pkt;
-  `uvm_info("RUN_PHASE", $sformatf("Starting JUMBO sequence with %0d packets.", seq.num_pkt), UVM_LOW)
+  `uvm_info("RUN_PHASE", $sformatf("Starting JUMBO sequence with %0d packets.", seq.num_pkt),
+              UVM_LOW);
   seq.start(env.eth_tx_agent.tx_sequencer);
   seq.start(env.eth_rx_agent.rx_sequencer);
 

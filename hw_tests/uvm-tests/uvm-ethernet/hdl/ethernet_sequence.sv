@@ -1,5 +1,9 @@
 `ifndef ETHERNET_SEQUENCE_SV
 `define ETHERNET_SEQUENCE_SV
+
+`include "ethernet_type_pkg.sv"
+import ethernet_type_pkg::*;
+
 class ethernet_sequence extends uvm_sequence #(ethernet_seq_item);
   `uvm_object_utils(ethernet_sequence);
 
@@ -34,12 +38,12 @@ class ethernet_sequence extends uvm_sequence #(ethernet_seq_item);
       // CRC Calculation Payload
 
       payload_len = pkt.data.size();
-      crc_payload = new[payload_len > 46 ? payload_len : 46];
+      crc_payload = new[payload_len > MIN_ETH_PAYLOAD ? payload_len : MIN_ETH_PAYLOAD];
       for (int i = 0; i < payload_len; i++) begin
         crc_payload[i] = pkt.data[i];
       end
 
-      for (int j = payload_len; j < 46; j++) begin
+      for (int j = payload_len; j < MIN_ETH_PAYLOAD; j++) begin
         crc_payload[j] = 8'h00;
       end
 

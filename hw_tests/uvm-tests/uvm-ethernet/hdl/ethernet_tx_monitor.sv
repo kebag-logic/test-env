@@ -1,6 +1,9 @@
 `ifndef ETHERNET_TX_MONITOR_SV
 `define ETHERNET_TX_MONITOR_SV
 
+`include "ethernet_type_pkg.sv"
+import ethernet_type_pkg::*;
+
 class ethernet_tx_monitor extends uvm_monitor;
   `uvm_component_utils(ethernet_tx_monitor);
 
@@ -67,8 +70,7 @@ class ethernet_tx_monitor extends uvm_monitor;
           byte_count++;
         end
       end
-      // TODO : not hardcoded
-      if(byte_array.size() >= 46) begin
+      if(byte_array.size() >= MIN_ETH_PAYLOAD) begin
         // dest Mac
         eth_pkt_collected.dest_mac = {
           byte_array[0], byte_array[1], byte_array[2],

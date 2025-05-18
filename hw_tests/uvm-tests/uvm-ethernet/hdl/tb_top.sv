@@ -7,7 +7,7 @@ import uvm_pkg::*;
 `include "axi_stream_if.sv"
 `include "rgmii_if.sv"
 `include "ethernet_base_test.sv"
-`include "ethernet_basic_test.sv"
+// `include "ethernet_basic_test.sv"
 
 module tb_top;
 

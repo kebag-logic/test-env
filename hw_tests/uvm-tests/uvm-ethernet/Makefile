@@ -85,4 +85,4 @@ clean:
 	rm -rf $(SIM_DIR)
 
 
-.PHONY: simulate clean
+.PHONY: simulate clean run_test run_all_tests

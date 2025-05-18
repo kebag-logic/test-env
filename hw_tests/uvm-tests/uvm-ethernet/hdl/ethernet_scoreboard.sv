@@ -34,7 +34,8 @@ class ethernet_scoreboard extends  uvm_scoreboard;
 
       // Drop CRC errors or malformed packets
       if (!is_valid_frame(exp_item)) begin
-        `uvm_warning("ETH_SCRBRD", $sformatf("Dropped invalid frame: %s", exp_item.convert2string()));
+        `uvm_warning("ETH_SCRBRD", $sformatf("Dropped invalid frame: %s",
+                    exp_item.convert2string()));
         continue;
       end
 
@@ -62,7 +63,7 @@ class ethernet_scoreboard extends  uvm_scoreboard;
   endtask : run_phase
 
   function bit is_valid_frame(ethernet_seq_item item);
-    if (item.data.size() > 10000 || item.data.size() < 46)
+    if (item.data.size() > MAX_ETH_PAYLOAD || item.data.size() < MIN_ETH_PAYLOAD)
       return 0;
     else
       return 1;
