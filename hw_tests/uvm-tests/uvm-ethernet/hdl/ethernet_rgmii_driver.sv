@@ -93,6 +93,8 @@ class ethernet_rgmii_driver extends uvm_driver #(ethernet_seq_item);
     // Drive each byte as two nibbles (high on rising, low on falling)
     foreach (frame[i]) begin
       byte b = frame[i];
+      if(i == 0)
+        crc_removed_item.start_time = $realtime;
       drive_nibble_pair(b[7:4], b[3:0]);
     end
 

@@ -25,17 +25,15 @@ class ethernet_axis_driver extends uvm_driver #(ethernet_seq_item);
 
   task run_phase(uvm_phase phase);
     ethernet_seq_item item;
-    //ethernet_seq_item cloned_item;
 
     @(posedge axis_tx_vif.tready);
     repeat (5) @(posedge axis_tx_vif.aclk);
 
     forever begin
       seq_item_port.get_next_item(item);
-      //$cast(cloned_item,item.clone());
       `uvm_info("ETHERNET_TX_DRIVER", "Got item, transmitting...",UVM_MEDIUM)
       send_ethernet_frame(item);
-      
+
       item.start_time = item.start_time;
       padding_ethernet_frame(item);
       tx_ap.write(item); // to the scoreboard

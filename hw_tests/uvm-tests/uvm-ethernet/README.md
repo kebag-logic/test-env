@@ -5,6 +5,15 @@ Verilator.
 
 ## Directory Structure
 
+```tree
+.
+├── ethernet_uvm_sim-sim/
+├── hdl/
+├── Makefile
+├── output.vcd
+├── axis_packets.txt
+└── README.md
+```
 
 ## Requirements
 
@@ -75,6 +84,7 @@ make clean
 * ethernet_basic_test
 * inter_frame_reset_test
 * ethernet_jumbo_frame_test
+* ethernet_rx_throughput_test
 * ethernet_tx_throughput_test
 * ethernet_short_frame_test
 * ethernet_too_long_frame_test

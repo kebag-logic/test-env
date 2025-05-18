@@ -56,7 +56,8 @@ class ethernet_env extends uvm_env;
 
     if(!uvm_config_db#(int)::get(this,"","cfg_ifg", cfg_ifg_val)) begin
       cfg_ifg_val = 12;
-      `uvm_info("ETHERNET_ENV",$sformatf("Default IFG value selected : %d", cfg_ifg_val),UVM_MEDIUM);
+      `uvm_info("ETHERNET_ENV",$sformatf("Default IFG value selected : %d", cfg_ifg_val),
+                  UVM_MEDIUM);
     end
 
     mac_status_mon.mac_if = mac_ctrl_vif;

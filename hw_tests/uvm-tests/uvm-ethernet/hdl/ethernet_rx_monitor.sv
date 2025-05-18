@@ -13,6 +13,11 @@ class ethernet_rx_monitor extends uvm_monitor;
 
   virtual axi_stream_if axis_rx_vif;
   uvm_analysis_port #(ethernet_seq_item) rx_ap;
+  realtime start_time = -1;
+  realtime end_time;
+  int total_bytes;
+  real duration_ns;
+  real tp_mbps;
 
   function new(string name, uvm_component parent);
     super.new(name,parent);
@@ -50,7 +55,11 @@ class ethernet_rx_monitor extends uvm_monitor;
         // Extract destination MAC
         pkt.dest_mac = { data_buffer[0], data_buffer[1], data_buffer[2],
                         data_buffer[3], data_buffer[4], data_buffer[5] };
-      
+
+        if(start_time <0)
+          start_time = $realtime;
+        pkt.end_time = $realtime;
+
         // Extract source MAC
         pkt.src_mac = { data_buffer[6], data_buffer[7], data_buffer[8],
                         data_buffer[9], data_buffer[10], data_buffer[11] };
@@ -66,6 +75,7 @@ class ethernet_rx_monitor extends uvm_monitor;
         `uvm_info("ETH_RX_MON", $sformatf("Packet captured: %d bytes..",data_buffer.size()),
                   UVM_MEDIUM);
         rx_ap.write(pkt);
+        total_bytes += pkt.data.size();
       end
       else begin
         `uvm_error("ETH_RX_MON", $sformatf("AXIS packet too small: only %0d bytes",
@@ -75,6 +85,14 @@ class ethernet_rx_monitor extends uvm_monitor;
       data_buffer.delete();
     end
   endtask
+
+  function void report_phase(uvm_phase phase);
+    end_time = $realtime;
+    duration_ns = end_time - start_time;
+    tp_mbps = (total_bytes * 8.0) / duration_ns;
+    `uvm_info("ETH_RX_MON",$sformatf("RX Throughput: %0.2f Mbps over %0.2f us",
+              tp_mbps * 1000.0, duration_ns / 1000.0), UVM_LOW);
+  endfunction : report_phase
 
 endclass : ethernet_rx_monitor
 

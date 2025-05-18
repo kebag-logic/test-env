@@ -85,7 +85,7 @@ class ethernet_scoreboard extends  uvm_scoreboard;
     if (exp.crc != act.crc) return 0;
 
     return 1;
-    
+
 endfunction : compare_items
 
 endclass : ethernet_scoreboard
