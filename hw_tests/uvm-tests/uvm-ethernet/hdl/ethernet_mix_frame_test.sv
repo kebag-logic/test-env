@@ -33,16 +33,24 @@ class ethernet_mix_frame_test extends ethernet_base_test;
     packet_number = $urandom_range(1,100);
     for (int i =0; i< packet_number; i++)begin
       seq.num_pkt = 1;
-      env.rx_scoreboard.expected_pkt_count = seq.num_pkt;
+      env.tx_scoreboard.expected_pkt_count = seq.num_pkt;
+      env.mac_status_mon.expected_rx_count = seq.num_pkt;
       seq.is_jumbo = $urandom_range(0,1);
       `uvm_info("RUN_PHASE", $sformatf("IS JUMBO? %0d .",seq.is_jumbo), UVM_LOW)
+      seq.is_malformed = $urandom_range(0,1);
+      `uvm_info("RUN_PHASE", $sformatf("IS MALFORMED? %0d .",seq.is_malformed), UVM_LOW)
       cfg_ifg_val = $urandom_range(12,100);
       mac_ctrl_vif.cfg_ifg = cfg_ifg_val;
       `uvm_info("RUN_PHASE", $sformatf("CFG_IFG VAL %0d.",cfg_ifg_val), UVM_LOW)
-      `uvm_info("RUN_PHASE", $sformatf("Starting sequence with %0d packets.",packet_number), UVM_LOW)
-      seq.start(env.eth_tx_agent.sequencer);
-      env.rx_scoreboard.pkt_received_event.wait_on();
-      env.rx_scoreboard.pkt_received_event.reset();
+      `uvm_info("RUN_PHASE", $sformatf("Starting sequence with %0d packets.",i), UVM_LOW)
+      seq.start(env.eth_tx_agent.tx_sequencer);
+      seq.start(env.eth_rx_agent.rx_sequencer);
+
+      env.tx_scoreboard.pkt_received_event.wait_on();
+      env.mac_status_mon.rx_done_event.wait_on();
+
+      env.tx_scoreboard.pkt_received_event.reset();
+      env.mac_status_mon.rx_done_event.reset();
     end
     phase.drop_objection(this);
   endtask : run_phase

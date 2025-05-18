@@ -26,18 +26,49 @@ class ethernet_jumbo_frame_test extends ethernet_base_test;
     phase.raise_objection(this);
     reset_seq.start(null);
     seq.num_pkt = 3;
+    env.tx_scoreboard.expected_pkt_count = seq.num_pkt;
+    env.mac_status_mon.expected_rx_count = seq.num_pkt;
     seq.is_jumbo = 1;
     `uvm_info("RUN_PHASE", $sformatf("Starting sequence with %0d packets.",seq.num_pkt), UVM_LOW)
-    seq.start(env.eth_tx_agent.sequencer);
-    #180us;
+    seq.start(env.eth_tx_agent.tx_sequencer);
+    seq.start(env.eth_rx_agent.rx_sequencer);
+    fork
+      begin
+        env.tx_scoreboard.pkt_received_event.wait_on();
+        env.mac_status_mon.rx_done_event.wait_on();
+      end
+      begin
+        #500us;
+        `uvm_error("TIMEOUT", "Test timeout: not all packets were processed.");
+      end
+    join_any
+
+    env.tx_scoreboard.pkt_received_event.reset();
+    env.mac_status_mon.rx_done_event.reset();
+
+    #5us;
     reset_seq.start(null);
-    #100ns;
+    #5us;
 
     seq.num_pkt = 5;
+    env.tx_scoreboard.expected_pkt_count = seq.num_pkt;
+    env.mac_status_mon.expected_rx_count = seq.num_pkt;
     `uvm_info("RUN_PHASE", $sformatf("Starting sequence with %0d packets.",seq.num_pkt), UVM_LOW)
-    seq.start(env.eth_tx_agent.sequencer);
-    // TODO: better solution
-    #250us;
+    seq.start(env.eth_tx_agent.tx_sequencer);
+    seq.start(env.eth_rx_agent.rx_sequencer);
+    fork
+      begin
+        env.tx_scoreboard.pkt_received_event.wait_on();
+        env.mac_status_mon.rx_done_event.wait_on();
+      end
+      begin
+        #750us;
+        `uvm_error("TIMEOUT", "Test timeout: not all packets were processed.");
+      end
+    join_any
+
+    env.tx_scoreboard.pkt_received_event.reset();
+    env.mac_status_mon.rx_done_event.reset();
     phase.drop_objection(this);
   endtask : run_phase
 

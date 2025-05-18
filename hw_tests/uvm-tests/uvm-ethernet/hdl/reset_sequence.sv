@@ -13,13 +13,13 @@ class reset_sequence extends uvm_sequence #(uvm_sequence_item);
 
   virtual task body();
     `uvm_info("RESET_SEQ", "Applying reset", UVM_MEDIUM);
-    #100ns;
+    #1us;
     vif.logic_rst = 1;
     vif.gtx_rst = 1;
     #100ns;
     vif.logic_rst = 0;
     vif.gtx_rst = 0;
-    #100ns;
+    #1us;
     `uvm_info("RESET_SEQ", "Reset deasserted", UVM_MEDIUM);
   endtask : body
 endclass

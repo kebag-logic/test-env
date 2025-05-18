@@ -47,7 +47,8 @@ TESTS = \
 	ethernet_tx_throughput_test \
 	ethernet_short_frame_test \
 	ethernet_too_long_frame_test \
-	ethernet_mix_frame_test
+	ethernet_mix_frame_test \
+	ethernet_crc_fail_test
 
 # -------------------------------------
 # Make UVM test with Verilator

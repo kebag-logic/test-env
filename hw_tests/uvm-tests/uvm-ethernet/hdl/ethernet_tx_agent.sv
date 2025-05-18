@@ -9,8 +9,8 @@
 class ethernet_tx_agent extends uvm_agent;
   `uvm_component_utils(ethernet_tx_agent);
   ethernet_tx_monitor tx_monitor;
-  ethernet_sequencer sequencer;
-  ethernet_axis_driver driver;
+  ethernet_sequencer tx_sequencer;
+  ethernet_axis_driver tx_driver;
 
   function new(string name, uvm_component parent);
     super.new(name, parent);
@@ -22,15 +22,15 @@ class ethernet_tx_agent extends uvm_agent;
     tx_monitor = ethernet_tx_monitor::type_id::create("tx_monitor", this);
 
     if(get_is_active() == UVM_ACTIVE)begin
-      driver = ethernet_axis_driver::type_id::create("driver", this);
-      sequencer = ethernet_sequencer::type_id::create("sequencer", this);
+      tx_driver = ethernet_axis_driver::type_id::create("tx_driver", this);
+      tx_sequencer = ethernet_sequencer::type_id::create("tx_sequencer", this);
     end
   endfunction : build_phase
 
   function void connect_phase(uvm_phase phase);
     super.connect_phase(phase);
     if(get_is_active() == UVM_ACTIVE)begin
-      driver.seq_item_port.connect(sequencer.seq_item_export);
+      tx_driver.seq_item_port.connect(tx_sequencer.seq_item_export);
     end
   endfunction : connect_phase
 

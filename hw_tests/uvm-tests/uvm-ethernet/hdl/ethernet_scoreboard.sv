@@ -30,16 +30,15 @@ class ethernet_scoreboard extends  uvm_scoreboard;
 
     forever begin
 
-      actual_fifo.get(act_item);
+      expected_fifo.get(exp_item);
 
       // Drop CRC errors or malformed packets
-      if (!is_valid_frame(act_item)) begin
-        `uvm_warning("ETH_SCRBRD", $sformatf("Dropped invalid frame: %s", act_item.convert2string()));
+      if (!is_valid_frame(exp_item)) begin
+        `uvm_warning("ETH_SCRBRD", $sformatf("Dropped invalid frame: %s", exp_item.convert2string()));
         continue;
       end
 
-      // Get expected only if actual is valid
-      expected_fifo.get(exp_item);
+      actual_fifo.get(act_item);
 
       // Compare the expected and actual items
       if (!compare_items(exp_item, act_item)) begin
@@ -63,7 +62,7 @@ class ethernet_scoreboard extends  uvm_scoreboard;
   endtask : run_phase
 
   function bit is_valid_frame(ethernet_seq_item item);
-    if (item.data.size() > 10000)
+    if (item.data.size() > 10000 || item.data.size() < 46)
       return 0;
     else
       return 1;

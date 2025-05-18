@@ -5,6 +5,7 @@ interface dut_if();
 
   logic logic_rst;
   logic gtx_rst;
+  
 endinterface
 
 `endif

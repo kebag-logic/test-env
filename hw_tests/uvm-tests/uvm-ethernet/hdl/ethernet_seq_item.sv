@@ -12,6 +12,7 @@ class ethernet_seq_item extends uvm_sequence_item;
   bit [31:0] crc;
   bit is_jumbo;
   bit is_invalid_frame;
+  bit is_malformed;
 
   realtime start_time;
   realtime end_time;
