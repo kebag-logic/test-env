@@ -37,12 +37,41 @@ Clone the repository:
 
 ```bash
 git clone https://github.com/kebag-logic/test-env.git
+cd test-env
+git submodule update --init --recursive
 ```
 To compile the design and testbench with Verilator:
 ```bash
 cd test-env/hw_tests/uvm-tests/uvm-ethernet
 make simulate
 ```
+
+## Use the Docker Container
+
+For building Docker from the root directory of the repo:
+
+```bash
+docker build -t uvm-verilator:latest -f hw_tests/tools/Dockerfile .
+```
+
+After built is done, you can run in interactive mode:
+
+```bash
+docker run -it uvm-verilator:latest /bin/bash
+```
+Then manually build inside of the container and run specific test or any other command:
+
+```bash
+make simulate
+
+make run_test UVM_TEST=ethernet_jumbo_frame_test
+```
+or
+
+```bash
+make run_all_tests
+```
+
 ## Run a specific test
 
 You can specify a test to run by setting UVM_TEST:
