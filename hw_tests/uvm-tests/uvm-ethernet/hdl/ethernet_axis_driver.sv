@@ -26,7 +26,7 @@ class ethernet_axis_driver extends uvm_driver #(ethernet_seq_item);
   task run_phase(uvm_phase phase);
     ethernet_seq_item item;
 
-    @(posedge axis_tx_vif.tready);
+    @(negedge axis_tx_vif.aresetn);
     repeat (5) @(posedge axis_tx_vif.aclk);
 
     forever begin
