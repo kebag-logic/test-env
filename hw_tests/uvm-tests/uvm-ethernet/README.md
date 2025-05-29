@@ -31,13 +31,51 @@ export UVM_HOME=/path/to/uvm
 export VERILATOR_ROOT=/path/to/verilator
 ```
 
+## Example Environment Setup
+
+Install dependencies: 
+
+```bash
+sudo apt-get update -y
+sudo apt-get install make build-essential git help2man perl python3 make \
+ gcc g++ libfl-dev zlib1g zlib1g-dev \
+ ccache mold libgoogle-perftools-dev numactl perl-doc \
+ autoconf flex bison clang clang-format-14 cmake gdb \
+ graphviz lcov python3-clang yapf3 bear vim jq libz3-4 z3 libz3-dev -y
+```
+Setting up UVM and Verilator:
+
+```bash
+mkdir -p ~/v-bins/lib
+export UVM_HOME=~/v-bins/lib/v-uvm
+export PATH=$PATH:~/v-bins/bin
+
+git clone -b current-patches-2 https://github.com/kebag-logics/uvm-verilator.git ~/uvm-verilator
+ln -s ~/uvm-verilator/src $UVM_HOME
+
+git clone https://github.com/verilator/verilator.git ~/verilator
+cd ~/verilator
+autoconf && ./configure --prefix=$HOME/v-bins
+make -j$(nproc)
+make install
+
+```
+
+You may want to append the following lines to your ```.bashrc``` or ```.zshrc``` to persist the
+environment:
+
+```bash
+echo 'export UVM_HOME=$HOME/v-bins/lib/v-uvm' >> ~/.bashrc
+echo 'export PATH=$PATH:$HOME/v-bins/bin' >> ~/.bashrc
+```
 ## Build the simulation
 
 Clone the repository:
 
 ```bash
-git clone https://github.com/kebag-logic/test-env.git
+git clone git@github.com:kebag-logic/test-env.git
 cd test-env
+git checkout ethernet_mac_tests
 git submodule update --init --recursive
 ```
 To compile the design and testbench with Verilator:

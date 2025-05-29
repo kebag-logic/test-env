@@ -36,18 +36,11 @@ RUN autoconf && ./configure --prefix /home/kl-dev/v-bins/ \
 
 WORKDIR /home/kl-dev/
 
-USER root
-
 # Copy the testbench and DUT files into the container
-COPY hw_tests /home/kl-dev/hw_tests/
-COPY external /home/kl-dev/external/
+COPY --chown=kl-dev:kl-dev hw_tests /home/kl-dev/hw_tests/
+COPY --chown=kl-dev:kl-dev external /home/kl-dev/external/
 
 # Set working directory to the UVM test path
-WORKDIR /home/kl-dev/hw_tests/uvm-tests/uvm-ethernet/
-RUN chown -R kl-dev:kl-dev /home/kl-dev/hw_tests /home/kl-dev/external \
-  /home/kl-dev/hw_tests/uvm-tests/uvm-ethernet/
-
-USER kl-dev
 WORKDIR /home/kl-dev/hw_tests/uvm-tests/uvm-ethernet/
 
 # Build by default
