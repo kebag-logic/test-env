@@ -80,7 +80,7 @@ git submodule update --init --recursive
 ```
 To compile the design and testbench with Verilator:
 ```bash
-cd test-env/hw_tests/uvm-tests/uvm-ethernet
+cd hw_tests/uvm-tests/uvm-ethernet
 make simulate
 ```
 
