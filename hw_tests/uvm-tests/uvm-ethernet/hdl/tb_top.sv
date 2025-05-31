@@ -1,3 +1,31 @@
+/**
+ * @file tb_top.sv
+ * @brief Top-level testbench module for Ethernet MAC with RGMII interface.
+ *
+ * This testbench instantiates the DUT (MAC module), connects all required interfaces,
+ * and sets up jittered clock generation to emulate real-world timing behavior for
+ * RGMII interfaces. It also initializes UVM configuration database with virtual interfaces
+ * and launches the UVM test.
+ *
+ * @details
+ * The testbench includes:
+ * - AXI-Stream TX/RX interfaces
+ * - RGMII physical interface
+ * - Clock jitter modeling for gtx_clk and gtx_clk90
+ * - Logic clock for AXI domain
+ * - DUT instantiation (eth_mac_1g_rgmii_fifo)
+ * - File logging for AXI TX data
+ * - UVM virtual interface registration and test launch
+ *
+ * Jitter modeling is controlled by the parameters `SKEW_MAX` and `SKEW_PROB` which
+ * define the range and probability of clock edge jitter.
+ *
+ * @author Oguz Kahraman
+ * @version 1.0
+ * @date 2025-05-29
+ * @copyright Kebag Logic
+ */
+
 `timescale 1ps/1ps
 
 `include "uvm_pkg.sv"
@@ -7,28 +35,27 @@ import uvm_pkg::*;
 `include "axi_stream_if.sv"
 `include "rgmii_if.sv"
 `include "ethernet_base_test.sv"
-// `include "ethernet_basic_test.sv"
+`include "ethernet_type_pkg.sv"
+import ethernet_type_pkg::*;
 
+/// Top-level testbench module
 module tb_top;
 
-// Parameters
-parameter AXIS_TDATA_WIDTH = 64;
-parameter AXIS_TUSER_WIDTH = 1;
-parameter TX_FIFO_DEPTH = 131072;
-parameter RX_FIFO_DEPTH = 131072;
-
+/// Clock periods
 realtime T_125 =  8.0ns;
 realtime T_200 = 5.0ns; 
 
-// Signals
+/// Main signals
 logic gtx_clk, gtx_clk90, logic_clk;
 realtime jitter;
 realtime delay;
 int skew_max;
 int skew_prob;
 
+/// DUT interface instance
 dut_if dut_if();
 
+/// AXI-Stream interfaces for TX and RX
 axi_stream_if #(
   .TDATA(AXIS_TDATA_WIDTH),
   .TUSER(AXIS_TUSER_WIDTH)
@@ -39,10 +66,15 @@ axi_stream_if #(
   .TUSER(AXIS_TUSER_WIDTH)
 ) axis_rx();
 
+/// RGMII and MAC control interfaces
 rgmii_if rgmii_if();
 mac_ctrl_if mac_ctrl_if();
 
-// Instantiate MAC module
+/**
+ * @brief DUT instantiation: 1G Ethernet MAC with RGMII and FIFO
+ *
+ * @details Connects the MAC with AXI-Stream and RGMII interfaces.
+ */
 eth_mac_1g_rgmii_fifo #(
   .AXIS_DATA_WIDTH(AXIS_TDATA_WIDTH),
   .TX_FIFO_DEPTH(TX_FIFO_DEPTH),
@@ -86,17 +118,26 @@ eth_mac_1g_rgmii_fifo #(
   .cfg_rx_enable(mac_ctrl_if.cfg_rx_enable)
 );
 
+/// Clock and reset assignments
 assign axis_tx.aclk = logic_clk;
 assign axis_tx.aresetn = !dut_if.logic_rst;
 
 assign axis_rx.aclk = logic_clk;
 assign axis_rx.aresetn = !dut_if.logic_rst;
 
+/// Initialize jitter parameters
 initial begin
-    skew_max = 200;
-    skew_prob = 10;
+    skew_max = SKEW_MAX;
+    skew_prob = SKEW_PROB;
 end
 
+/**
+ * @brief Generate clock with jitter
+ * @param clk Clock signal to toggle
+ * @param base_period_ps Base clock period in ps
+ * @param jitter_range_ps Maximum jitter in ps
+ * @param jitter_prob_percent Chance of applying jitter [0-100]
+ */
 task automatic generate_jittery_clk(
   ref logic clk,
   realtime base_period_ps,
@@ -119,9 +160,12 @@ task automatic generate_jittery_clk(
     end
 endtask
 
-// Queue to share jitter between clocks
+/// Queue to share jitter between clocks
 realtime jitter_q[$];
 
+/**
+ * @brief Generates gtx_clk and gtx_clk90 with synchronized jitter
+ */
 task automatic generate_jittered_clk_pair(
   realtime base_period_ps,
   int jitter_range_ps,
@@ -162,51 +206,54 @@ task automatic generate_jittered_clk_pair(
   join_none
 endtask
 
+/// Start jittered GTX clock generation
 initial begin
   gtx_clk = 1'b0;
   gtx_clk90 = 1'b0;
   generate_jittered_clk_pair(T_125, skew_max, skew_prob);
 end
 
-// // In order to see jittered clock uncomment following code snippet
-// time prev_time;
-// time curr_time;
+// // // In order to see jittered clock uncomment following code snippet
+// // time prev_time;
+// // time curr_time;
 
-// initial begin
-//   prev_time = $time;
-//   @(posedge gtx_clk);
-//   forever begin
-//     @(posedge gtx_clk);
-//     curr_time = $time;
-//     $display("Time between edges: %0t ps", curr_time - prev_time);
-//     prev_time = curr_time;
-//   end
-// end
+// // initial begin
+// //   prev_time = $time;
+// //   @(posedge gtx_clk);
+// //   forever begin
+// //     @(posedge gtx_clk);
+// //     curr_time = $time;
+// //     $display("Time between edges: %0t ps", curr_time - prev_time);
+// //     prev_time = curr_time;
+// //   end
+// // end
 
+/// RGMII RX clock generation
 initial begin
   rgmii_if.rx_clk = 1'b0;
   #(1ns);
   generate_jittery_clk(rgmii_if.rx_clk, T_125, skew_max, skew_prob);
 end
 
-// Clock generation for logic_clk
+/// Logic clock generation (AXI domain)
 initial begin
   logic_clk = 1'b0;
   #(1ns);
   generate_jittery_clk(logic_clk, T_200, skew_max, skew_prob);
 end
 
-// Reset signals
+/// Initialize AXI ready signal
 initial begin
   axis_rx.tready = 'd1;
 end
 
-
+/// Dump waveform to VCD
 initial begin
   $dumpfile("output.vcd");
   $dumpvars(0,tb_top);
 end
 
+/// File descriptor for AXI TX logging
 int fd_axis_data;
 initial begin
   fd_axis_data = $fopen("axis_packets.txt","w");
@@ -214,6 +261,7 @@ initial begin
   else $display("File was NOT opened successfully : %0d", fd_axis_data);
 end
 
+/// Log AXI TX transactions to file
 always @(posedge axis_tx.aclk) begin
   if (axis_tx.tvalid && axis_tx.tready) begin
     $fwrite(fd_axis_data, "[%0t time] ETH_CONFIG_TX: %0h, TDATA: %0h, TVALID: %0h, TREADY: %0h\n",
@@ -221,7 +269,7 @@ always @(posedge axis_tx.aclk) begin
   end
 end
 
-
+/// Register virtual interfaces and run UVM test
 initial begin
   uvm_config_db #(virtual axi_stream_if)::set(null,"*","axis_tx_vif",axis_tx);
   uvm_config_db #(virtual axi_stream_if)::set(null,"*","axis_rx_vif",axis_rx);
