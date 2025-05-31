@@ -1,0 +1,4 @@
+../hw_test/uvm-tests/*-sim/
+../hw_test/uvm-tests/**/*-sim/
+../hw_test/uvm-tests/**/*.txt
+../hw_test/uvm-tests/**/*.vcd

@@ -1,0 +1,4 @@
+*-sim
+*.vcd
+*.txt
+doc/

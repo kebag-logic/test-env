@@ -1,0 +1,93 @@
+`ifndef ETHERNET_SCOREBOARD_SV
+`define ETHERNET_SCOREBOARD_SV
+
+class ethernet_scoreboard extends  uvm_scoreboard;
+  `uvm_component_utils(ethernet_scoreboard);
+
+  uvm_tlm_analysis_fifo #(ethernet_seq_item) expected_fifo; // from driver
+  uvm_tlm_analysis_fifo #(ethernet_seq_item) actual_fifo; // from monitor
+
+  realtime latency;
+
+  int unsigned pkt_counter = 0;
+  int unsigned expected_pkt_count = 0;
+  uvm_event pkt_received_event;
+
+  function new(string name, uvm_component parent);
+    super.new(name, parent);
+  endfunction : new
+
+  function void build_phase(uvm_phase phase);
+    super.build_phase(phase);
+    expected_fifo = new("expected_fifo", this);
+    actual_fifo = new("actual_fifo",this);
+    pkt_received_event = new("pkt_received_event");
+  endfunction : build_phase
+
+  task run_phase(uvm_phase phase);
+    ethernet_seq_item exp_item;
+    ethernet_seq_item act_item;
+
+    forever begin
+
+      expected_fifo.get(exp_item);
+
+      // Drop CRC errors or malformed packets
+      if (!is_valid_frame(exp_item)) begin
+        `uvm_warning("ETH_SCRBRD", $sformatf("Dropped invalid frame: %s",
+                    exp_item.convert2string()));
+        continue;
+      end
+
+      actual_fifo.get(act_item);
+
+      // Compare the expected and actual items
+      if (!compare_items(exp_item, act_item)) begin
+        `uvm_error("ETH_SCRBRD", $sformatf("Mismatch!\nExpected: %s\nActual: %s",
+                    exp_item.convert2string(), act_item.convert2string()));
+      end else begin
+        `uvm_info("ETH_SCRBRD", "Packet match!", UVM_MEDIUM);
+      end
+      latency = act_item.end_time - exp_item.start_time;
+      if(latency > 0)
+        `uvm_info("ETH_SCRBRD",$sformatf("Latency of packet is %0.2f us ",
+                  latency / 1000.0),UVM_MEDIUM);
+      pkt_counter++;
+      if (pkt_counter >= expected_pkt_count && expected_pkt_count > 0) begin
+        `uvm_info("ETH_SCRBRD", $sformatf("Received all %0d packets", expected_pkt_count), UVM_LOW)
+        pkt_received_event.trigger();
+        pkt_counter = 0; // reset for next test block
+        expected_pkt_count = 0;
+      end
+    end
+  endtask : run_phase
+
+  function bit is_valid_frame(ethernet_seq_item item);
+    if (item.data.size() > MAX_ETH_PAYLOAD || item.data.size() < MIN_ETH_PAYLOAD)
+      return 0;
+    else
+      return 1;
+  endfunction
+
+  function bit compare_items(ethernet_seq_item exp, ethernet_seq_item act);
+    // Compare the fields of the two ethernet_seq_item objects
+    if (exp.dest_mac != act.dest_mac) return 0;
+    if (exp.src_mac != act.src_mac) return 0;
+    if (exp.eth_type != act.eth_type) return 0;
+    if (exp.data.size() != act.data.size()) return 0;
+
+    // Compare each byte of the data array
+    foreach (exp.data[i]) begin
+      if (exp.data[i] != act.data[i]) begin
+        return 0;
+      end
+    end
+    if (exp.crc != act.crc) return 0;
+
+    return 1;
+
+endfunction : compare_items
+
+endclass : ethernet_scoreboard
+
+`endif
