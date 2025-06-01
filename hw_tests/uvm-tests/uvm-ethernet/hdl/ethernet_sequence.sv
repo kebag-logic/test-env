@@ -1,52 +1,97 @@
+/**
+ * @file ethernet_sequence.sv
+ * @brief UVM sequence class for generating Ethernet packets.
+ *
+ * This class implements a UVM sequence that generates randomized Ethernet frames using
+ * the `ethernet_seq_item`. It supports normal, jumbo, malformed, and invalid frame generation.
+ * The CRC is computed over the Ethernet frame contents (excluding the FCS itself) according 
+ * to the IEEE 802.3 standard using a software model.
+ *
+ * Key Features:
+ * - Random payloads and predefined MAC Addresses and EthernetType
+ * - Support for jumbo and malformed frames
+ * - Automatic CRC32 calculation using a bitwise algorithm
+ *
+ * @author Oguz Kahraman
+ * @version 1.0
+ * @date 2025-05-29
+ * @copyright Kebag Logic
+ */
 `ifndef ETHERNET_SEQUENCE_SV
 `define ETHERNET_SEQUENCE_SV
 
 `include "ethernet_type_pkg.sv"
 import ethernet_type_pkg::*;
 
+/**
+ * @class ethernet_sequence
+ * @extends uvm_sequence
+ * @brief UVM sequence for generating Ethernet frames with options for jumbo, malformed, or invalid frames.
+ *
+ * This sequence generates `ethernet_seq_item` objects with randomized payloads and calculates CRC over
+ * the Ethernet header and payload according to the IEEE 802.3 standard.
+ */
 class ethernet_sequence extends uvm_sequence #(ethernet_seq_item);
   `uvm_object_utils(ethernet_sequence);
 
+  /// Number of packets to generate
   int num_pkt = 1;
+  /// Enable jumbo frame generation
   bit is_jumbo = 0;
+   /// Mark frame as invalid (payload <46 or >9000)
   bit is_invalid_frame = 0;
+   /// Mark frame as malformed (header, payload, or CRC)
   bit is_malformed = 0;
-  bit [7:0] crc_payload[];
+  /// Payload used for CRC computation, extended to at least MIN_ETH_PAYLOAD
+  bit [BYTE_WIDTH-1:0] crc_payload[];
+  /// Length of randomized payload
   int payload_len;
 
+  /**
+   * @brief Constructor
+   * @param name Name of the sequence
+   */
   function new(string name = "ethernet_sequence");
     super.new(name);
   endfunction : new
 
+  /**
+   * @brief Main task that generates Ethernet packets and computes CRCs.
+   */
   virtual task body();
     ethernet_seq_item pkt;
     for(int i=0; i < num_pkt; i++)begin
       pkt = ethernet_seq_item::type_id::create("pkt");
 
-      //Filling the packet fields
-      pkt.dest_mac = 48'hBEEFDEADBEEF;
-      pkt.src_mac = 48'hCAFECAFECAFE;
-      pkt.eth_type = 16'h0800;
+      /// Filling the packet fields
+      pkt.dest_mac = DEFAULT_DEST_MAC;
+      pkt.src_mac = DEFAULT_SRC_MAC;
+      pkt.eth_type = DEFAULT_ETH_TYPE;
+      /// Controlling the frame type from the test and conveying to the seq_item generation
       pkt.is_jumbo = is_jumbo;
       pkt.is_invalid_frame = is_invalid_frame;
       pkt.is_malformed = is_malformed;
-      // Randomize payload length and content
+      /// Randomize payload length and content
       if (!pkt.randomize()) begin
         `uvm_error("ETH_SEQ", "Randomization failed for ethernet_seq_item")
       end
 
-      // CRC Calculation Payload
-
+      /// Prepare payload for CRC calculation
       payload_len = pkt.data.size();
+      /// If the packet's payload less than 46, DUT should add zero padding and CRC calculation is
+      /// affected therefore it needs to be taken care of here to match direct comparison in score-
+      /// board to get correct expected CRC.
       crc_payload = new[payload_len > MIN_ETH_PAYLOAD ? payload_len : MIN_ETH_PAYLOAD];
       for (int i = 0; i < payload_len; i++) begin
         crc_payload[i] = pkt.data[i];
       end
 
+      /// Zero pad for CRC calculation, these pad will not affect on the seq_item
       for (int j = payload_len; j < MIN_ETH_PAYLOAD; j++) begin
         crc_payload[j] = 8'h00;
       end
 
+      /// Compute CRC
       pkt.crc = calculate_crc(pkt.dest_mac, pkt.src_mac,
                               pkt.eth_type, crc_payload);
 
@@ -58,36 +103,43 @@ class ethernet_sequence extends uvm_sequence #(ethernet_seq_item);
     end
   endtask : body
 
-  function automatic [31:0] calculate_crc(
-    bit [47:0] dest_mac,
-    bit [47:0] src_mac,
-    bit [15:0] eth_type,
-    bit [7:0] data[]
+    /**
+   * @brief Computes the CRC32 of the Ethernet frame header + payload using IEEE 802.3 polynomial.
+   * 
+   * @param dest_mac Destination MAC address
+   * @param src_mac Source MAC address
+   * @param eth_type Ethernet Type field
+   * @param data Payload (must be at least MIN_ETH_PAYLOAD)
+   * @return 32-bit CRC value
+   */
+  function automatic [(FCS_LEN*BYTE_WIDTH)-1:0] calculate_crc(
+    bit [DST_MAC_LEN * BYTE_WIDTH-1:0] dest_mac,
+    bit [SRC_MAC_LEN * BYTE_WIDTH-1:0] src_mac,
+    bit [ETH_TYPE_LEN * BYTE_WIDTH-1:0] eth_type,
+    bit [BYTE_WIDTH-1:0] data[]
   );
-    bit [31:0] crc_val = 32'hFFFFFFFF;
+    bit [(FCS_LEN*BYTE_WIDTH)-1:0] crc_val = 32'hFFFFFFFF;
 
     // Create flat byte stream
     byte full_packet[$];
 
-    // Append dest MAC
-    full_packet.push_back(dest_mac[47:40]);
-    full_packet.push_back(dest_mac[39:32]);
-    full_packet.push_back(dest_mac[31:24]);
-    full_packet.push_back(dest_mac[23:16]);
-    full_packet.push_back(dest_mac[15:8]);
-    full_packet.push_back(dest_mac[7:0]);
+    /// Append dest MAC
+    for (int i = 0; i < DST_MAC_LEN; i++) begin
+      byte data = (dest_mac >> (((DST_MAC_LEN*BYTE_WIDTH) - BYTE_WIDTH) - i*BYTE_WIDTH)) & 8'hFF;
+      full_packet.push_back(data);
+    end
 
-    // Append src MAC
-    full_packet.push_back(src_mac[47:40]);
-    full_packet.push_back(src_mac[39:32]);
-    full_packet.push_back(src_mac[31:24]);
-    full_packet.push_back(src_mac[23:16]);
-    full_packet.push_back(src_mac[15:8]);
-    full_packet.push_back(src_mac[7:0]);
+    /// Append src MAC
+    for (int i = 0; i < SRC_MAC_LEN; i++) begin
+        byte data = (src_mac >> (((SRC_MAC_LEN*BYTE_WIDTH) - BYTE_WIDTH) - i*BYTE_WIDTH)) & 8'hFF;
+        full_packet.push_back(data);
+    end
 
-    // Append eth_type (16-bit)
-    full_packet.push_back(eth_type[15:8]);
-    full_packet.push_back(eth_type[7:0]);
+    /// Append eth_type (16-bit)
+    for (int i = 0; i < ETH_TYPE_LEN; i++) begin
+      byte data = (eth_type >> (((ETH_TYPE_LEN*BYTE_WIDTH) - BYTE_WIDTH) - i*BYTE_WIDTH))& 8'hFF;
+      full_packet.push_back(data);
+    end
 
     // Append payload
     foreach (data[i]) begin
@@ -102,33 +154,22 @@ class ethernet_sequence extends uvm_sequence #(ethernet_seq_item);
     return ~crc_val;
   endfunction : calculate_crc
 
-  // CRC calculation function
+// CRC calculation function
 
-// THIS IS GENERATED VERILOG CODE.
-// https://bues.ch/h/crcgen
-// 
-// This code is Public Domain.
-// Permission to use, copy, modify, and/or distribute this software for any
-// purpose with or without fee is hereby granted.
-// 
-// THE SOFTWARE IS PROVIDED "AS IS" AND THE AUTHOR DISCLAIMS ALL WARRANTIES
-// WITH REGARD TO THIS SOFTWARE INCLUDING ALL IMPLIED WARRANTIES OF
-// MERCHANTABILITY AND FITNESS. IN NO EVENT SHALL THE AUTHOR BE LIABLE FOR ANY
-// SPECIAL, DIRECT, INDIRECT, OR CONSEQUENTIAL DAMAGES OR ANY DAMAGES WHATSOEVER
-// RESULTING FROM LOSS OF USE, DATA OR PROFITS, WHETHER IN AN ACTION OF CONTRACT,
-// NEGLIGENCE OR OTHER TORTIOUS ACTION, ARISING OUT OF OR IN CONNECTION WITH THE
-// USE OR PERFORMANCE OF THIS SOFTWARE.
+// CRC-32 (IEEE 802.3) bitwise calculation function
+// Polynomial: 0xEDB88320 (reversed)
+// Based on: https://bues.ch/h/crcgen
 
-// CRC polynomial coefficients: x^32 + x^26 + x^23 + x^22 + x^16 + x^12 + x^11 + x^10 + x^8 + x^7 +
-//                              x^5 + x^4 + x^2 + x + 1
-//                              0xEDB88320 (hex)
-// CRC width:                   32 bits
-// CRC shift direction:         right (little endian)
-// Input word width:            8 bits
-
-function automatic [31:0] crc;
-input [31:0] crcIn;
-input [7:0] data;
+/**
+ * @brief CRC32 implementation using standard polynomial (IEEE 802.3, reflected input/output).
+ * 
+ * @param crcIn Current CRC state
+ * @param data Next byte of input data
+ * @return Updated CRC
+ */
+function automatic [(FCS_LEN*BYTE_WIDTH)-1:0] crc;
+input [(FCS_LEN*BYTE_WIDTH)-1:0] crcIn;
+input [BYTE_WIDTH-1:0] data;
 begin
 crc[0] = crcIn[2] ^ crcIn[8] ^ data[2];
 crc[1] = crcIn[0] ^ crcIn[3] ^ crcIn[9] ^ data[0] ^ data[3];

@@ -24,6 +24,7 @@ import ethernet_type_pkg::*;
 
 /**
  * @class ethernet_axis_driver
+ * @extends uvm_driver
  * @brief UVM driver class for transmitting Ethernet frames over AXI-Stream.
  *
  * This driver receives ethernet_seq_items from a sequence and serializes them
@@ -129,13 +130,14 @@ class ethernet_axis_driver extends uvm_driver #(ethernet_seq_item);
       bytes[i] = item.dest_mac[(DST_MAC_LEN * BYTE_WIDTH)-1-(BYTE_WIDTH*i)-:BYTE_WIDTH];
 
     /// Filling up the byte stream with Source MAC address' bytes
-    for(i=0; i < SRC_MAC_LEN;i++)
+    for(i=0; i < SRC_MAC_LEN; i++)
       bytes[DST_MAC_LEN+i] = item.src_mac[(SRC_MAC_LEN * BYTE_WIDTH)-1-
                             (BYTE_WIDTH*i)-:BYTE_WIDTH];
 
     /// Filling up the byte stream with EthernetType's bytes
-    bytes[DST_MAC_LEN+SRC_MAC_LEN] = item.eth_type[BYTE_WIDTH+BYTE_WIDTH-1:BYTE_WIDTH];
-    bytes[DST_MAC_LEN+SRC_MAC_LEN+1] = item.eth_type[BYTE_WIDTH-1:0];
+    for(i=0; i < ETH_TYPE_LEN; i++)
+      bytes[DST_MAC_LEN+SRC_MAC_LEN+i] = item.eth_type[(ETH_TYPE_LEN * BYTE_WIDTH)-1-
+                                          (BYTE_WIDTH*i)-:BYTE_WIDTH];
 
     /// Filling up the byte stream with Payload's bytes
     for(i=0;i<payload_len;i++)
@@ -159,12 +161,12 @@ class ethernet_axis_driver extends uvm_driver #(ethernet_seq_item);
   endtask : send_ethernet_frame
 
   /**
-   * @brief Drives a 64-bit AXI-Stream word on the interface.
+   * @brief Drives an AXI-Stream word on the interface.
    * @param tdata Data word
    * @param tlast Indicates last transfer of a frame
    * @param num_bytes Number of valid bytes in tdata
    */
-  task automatic drive_axis_word(bit [63:0] tdata, bit tlast,
+  task automatic drive_axis_word(bit [AXIS_TDATA_WIDTH-1:0] tdata, bit tlast,
                       int num_bytes);
     @(posedge axis_tx_vif.aclk)
     axis_tx_vif.tvalid = 'd1;

@@ -9,6 +9,7 @@ Verilator.
 .
 ├── ethernet_uvm_sim-sim/
 ├── hdl/
+├── doc/
 ├── Makefile
 ├── output.vcd
 ├── axis_packets.txt
@@ -159,6 +160,9 @@ make clean
 * ethernet_crc_fail_test
 
 You can check for more information [Kebag-logic RGMII MAC Test Plan](https://kebag-logic.com/redirect-index-2532176562193/docs/books/test-plans/page/test-plan-unit-testing-ethernet-mac-1g-with-rgmii-interface)
+
+## Ethernet UVM Architecture
+![Block Diagram](./doc/ethernet_uvm_architecture.png)
 
 ## Questions and Support
 
