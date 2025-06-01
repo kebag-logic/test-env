@@ -17,6 +17,7 @@
 `define RESET_SEQUENCE_SV
  /**
   * @class reset_sequence
+  * @extends uvm_sequence
   * @brief UVM sequence that performs a synchronous reset on the DUT.
   *
   * This sequence gets the virtual interface to the DUT and asserts

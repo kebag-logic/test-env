@@ -24,6 +24,7 @@
 `define INTER_FRAME_RESET_TEST_SV
 /**
  * @class inter_frame_reset_test
+ * @extends ethernet_base_test
  * @brief A UVM test that inserts a reset between two Ethernet packet bursts.
  *
  * This test extends the `ethernet_base_test` and verifies that the design

@@ -19,6 +19,7 @@
 
  /**
  * @class mac_status_monitor
+ * @extends uvm_monitor
  * @brief UVM monitor that observes RX frame events from the MAC interface.
  *
  * This monitor observes `rx_fifo_good_frame` and `rx_fifo_bad_frame` signals from the
@@ -65,7 +66,7 @@ class mac_status_monitor extends uvm_monitor;
       
       frame_event.trigger();
 
-      `uvm_info("MAC_STATUS_MONITRO", $sformatf("RX frame received (good or bad). Total: %0d",
+      `uvm_info("MAC_STATUS_MONITOR", $sformatf("RX frame received (good or bad). Total: %0d",
                 total_rx_frame), UVM_MEDIUM)
       if (expected_rx_count > 0 && total_rx_frame >= expected_rx_count) begin
         `uvm_info("MAC_STATUS_MONITOR", "Expected RX count reached. Triggering rx_done_event.",

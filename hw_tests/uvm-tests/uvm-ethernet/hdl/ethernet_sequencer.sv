@@ -14,6 +14,7 @@ import uvm_pkg::*;
 
 /**
  * @class ethernet_sequencer
+ * @extends uvm_sequencer
  * @brief Standard UVM sequencer for `ethernet_seq_item`.
  *
  * Responsible for managing item flow from sequences to drivers.

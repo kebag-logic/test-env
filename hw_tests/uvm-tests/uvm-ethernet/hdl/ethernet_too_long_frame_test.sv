@@ -15,6 +15,7 @@
 
  /*
  * @class ethernet_too_long_frame_test
+ * @extends ethernet_short_frame_test
  * @brief Sends invalid jumbo Ethernet frames and checks the system response.
  *
  * This test inherits from ethernet_short_frame_test and overrides the run_phase

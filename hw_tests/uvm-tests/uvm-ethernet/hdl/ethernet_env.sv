@@ -27,6 +27,7 @@
 
  /**
  * @class ethernet_env
+ * @extends uvm_env
  * @brief UVM environment to instantiate and wire Ethernet TX/RX testbench components.
  *
  * The ethernet_env class extends `uvm_env` and encapsulates:

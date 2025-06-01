@@ -22,6 +22,7 @@
 `define ETHERNET_TX_AGENT_SV
 /**
  * @class ethernet_tx_agent
+ * @extends uvm_agent
  * @brief UVM agent for TX path with sequencer, monitor, and driver.
  *
  * This agent connects to the DUT’s AXI-Stream TX interface.

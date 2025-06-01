@@ -24,6 +24,7 @@ import ethernet_type_pkg::*;
 
 /**
  * @class ethernet_axis_driver
+ * @extends uvm_driver
  * @brief UVM driver class for transmitting Ethernet frames over AXI-Stream.
  *
  * This driver receives ethernet_seq_items from a sequence and serializes them

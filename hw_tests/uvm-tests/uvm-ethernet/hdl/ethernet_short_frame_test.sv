@@ -15,6 +15,7 @@
 `define ETHERNET_SHORT_FRAME_TEST_SV
 /**
  * @class ethernet_short_frame_test
+ * @extends ethernet_base_test
  * @brief Sends invalid, short Ethernet frames and verifies their handling.
  *
  * The test sends two batches of short frames. It includes reset handling and

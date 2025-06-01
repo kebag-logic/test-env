@@ -25,6 +25,7 @@ import ethernet_type_pkg::*;
 
 /**
  * @class ethernet_rx_monitor
+ * @extends uvm_monitor
  * @brief UVM monitor to capture Ethernet packets over AXI-Stream.
  */
 class ethernet_rx_monitor extends uvm_monitor;

@@ -25,6 +25,7 @@ import ethernet_type_pkg::*;
 
 /**
  * @class ethernet_sequence
+ * @extends uvm_sequence
  * @brief UVM sequence for generating Ethernet frames with options for jumbo, malformed, or invalid frames.
  *
  * This sequence generates `ethernet_seq_item` objects with randomized payloads and calculates CRC over

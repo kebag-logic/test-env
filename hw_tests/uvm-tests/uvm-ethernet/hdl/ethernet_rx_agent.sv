@@ -23,6 +23,7 @@
 
 /**
  * @class ethernet_rx_agent
+ * @extends uvm_agent
  * @brief UVM active/passive agent for RX path that includes a monitor, driver, and sequencer.
  *
  * This agent connects to the DUT’s RGMII receive interface.
