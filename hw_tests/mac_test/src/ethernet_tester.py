@@ -1,3 +1,18 @@
+"""
+/**
+ * @file ethernet_tester.py
+ * @brief Ethernet loopback test software for FPGA MAC validation using Scapy.
+ *
+ * This script sends Ethernet frames with random payloads, receives them via loopback,
+ * and verifies payload correctness.
+ *
+ * @author Oguz Kahraman
+ * @version 1.0
+ * @date 2025-08-08
+ * @copyright Kebag Logic
+ */
+"""
+
 from dataclasses import dataclass
 from scapy.all import Ether, Raw, sendp, sniff, RandString
 import time
