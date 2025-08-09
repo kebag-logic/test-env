@@ -2,3 +2,4 @@
 *.vcd
 *.txt
 doc/
+__pycache__
