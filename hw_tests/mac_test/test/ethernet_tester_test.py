@@ -17,9 +17,12 @@ from scapy.all import Ether
 from src.ethernet_tester import EthernetConfig, EthernetLoopbackTester, PacketResult
 from unittest.mock import patch
 
+"""
+@brief: Fixture providing standard Ethernet configuration for tests
+@return: EthernetConfig object with test parameters
+"""
 
-# @brief: Fixture providing standard Ethernet configuration for tests
-# @return: EthernetConfig object with test parameters
+
 @pytest.fixture
 def config():
     return EthernetConfig(
@@ -30,9 +33,13 @@ def config():
     )
 
 
-# @brief: Test Ethernet frame building with various payload sizes
-# @param: config EthernetConfig fixture providing test configuration
-# @param: payload_size Size of the payload in bytes (parametrized)
+"""
+@brief: Test Ethernet frame building with various payload sizes
+@param: config EthernetConfig fixture providing test configuration
+@param: payload_size Size of the payload in bytes (parametrized)
+"""
+
+
 @pytest.mark.parametrize("payload_size", [48, 64, 128, 256, 1500])
 def test_build_frame(config: EthernetConfig, payload_size: int):
     tester = EthernetLoopbackTester(config)
@@ -44,9 +51,13 @@ def test_build_frame(config: EthernetConfig, payload_size: int):
     assert len(bytes(frame)) == payload_size + 14
 
 
-# @brief: Test send and receive failure scenario (no response/timeout)
-# @param: config EthernetConfig fixture providing test configuration
-# @param: payload_size Size of the payload in bytes (parametrized)
+"""
+@brief: Test send and receive failure scenario (no response/timeout)
+@param: config EthernetConfig fixture providing test configuration
+@param: payload_size Size of the payload in bytes (parametrized)
+"""
+
+
 @pytest.mark.parametrize("payload_size", [48, 64, 128, 256, 1500])
 def test_send_and_receive_failure(config: EthernetConfig, payload_size: int):
     tester = EthernetLoopbackTester(config)
@@ -63,15 +74,21 @@ def test_send_and_receive_failure(config: EthernetConfig, payload_size: int):
         assert result.success is False
 
 
-# @brief: Test send and receive pass scenario with loopback simulation
-# @param: config EthernetConfig fixture providing test configuration
-# @param: payload_size Size of the payload in bytes (parametrized)
+"""
+@brief: Test send and receive pass scenario with loopback simulation
+@param: config EthernetConfig fixture providing test configuration
+@param: payload_size Size of the payload in bytes (parametrized)
+"""
+
+
 @pytest.mark.parametrize("payload_size", [48, 64, 128, 256, 1500])
 def test_send_and_receive_pass(config: EthernetConfig, payload_size: int):
     tester = EthernetLoopbackTester(config)
 
-    # @brief: Mock function to simulate loopback behavior
-    # @return: List containing the sent packet
+    """
+    @brief: Mock function to simulate loopback behavior
+    @return: List containing the sent packet
+    """
     def mock_sniff_loopback(*args, **kwargs):
         return [tester.sent_packets[tester.packet_counter]]
 
