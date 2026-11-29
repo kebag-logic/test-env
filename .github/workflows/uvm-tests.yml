@@ -1,0 +1,39 @@
+name: UVM tests
+
+on:
+  push:
+    branches: [main, dev]
+  pull_request:
+
+jobs:
+  uvm-tests:
+    runs-on: ubuntu-22.04
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: recursive
+
+      - name: Build Docker image
+        run: docker build -t uvm-verilator:latest -f verification/tools/Dockerfile .
+
+      - name: Ethernet testbench
+        run: docker run --name ethernet-run uvm-verilator:latest make run_all_tests
+
+      - name: Memory example
+        run: docker run --rm uvm-verilator:latest make -C ../mem simulate
+
+      - name: Collect Ethernet test logs
+        if: always()
+        run: |
+          mkdir -p logs
+          docker cp ethernet-run:/home/kl-dev/verification/uvm/ethernet/ethernet_uvm_sim-sim/. sim || true
+          cp sim/*.log logs/ 2>/dev/null || true
+
+      - name: Upload Ethernet test logs
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: ethernet-test-logs
+          path: logs/
+          if-no-files-found: ignore

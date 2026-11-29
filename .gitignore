@@ -3,4 +3,4 @@
 *.txt
 *.info
 *.dat
-__pycache__
+__pycache__.bash_history

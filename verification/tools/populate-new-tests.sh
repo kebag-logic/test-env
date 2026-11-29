@@ -1,31 +1,33 @@
 #!/bin/bash
 
-set -x
+set -e
 SCRIPT=$(realpath -s "$0")
 SCRIPT_NAME=$(basename $SCRIPT)
 SCRIPTPATH=$(dirname "$SCRIPT")
 
-uvm_prjs_path=$SCRIPTPATH/../uvm-tests
-uvm_template_path=$uvm_prjs_path/uvm-template
-makefilemk_path=$uvm_prjs_path/makefile.mk
+uvm_prjs_path=$SCRIPTPATH/../uvm
+uvm_template_path=$uvm_prjs_path/template
 
 function generate()
 {
-	local path_to_uvm_prj=$uvm_prjs_path/uvm-${1}
-	local path_prj_rel_to_base=$(basename $(realpath $path_to_uvm_prj))
+	local path_to_uvm_prj=$uvm_prjs_path/${1}
 	local suffixes="tb-top env scoreboard sequencer transactions driver interface monitor"
 
 	if [ "$1" == "help" ]; then
 		echo "  -  gen [project_name]: Create a project name form the template "
 		echo "	   needed for UVM."
-		echo "     The folder location will uvm-project_name/"
+		echo "     The folder location will be verification/uvm/project_name/"
 		echo "     Addtionally, it will create also the files for UVM:"
-		echo "     - project_name.sv: the design to test"
 		for suffix in $suffixes
 		do
-			echo "     - project_name-$suffix.sv"
+			echo "     - project_name_$suffix.sv"
 		done
 		return
+	fi
+
+	if [ -d $path_to_uvm_prj ]; then
+		echo "ERR: Cannot overwrite existing folder ${path_to_uvm_prj}"
+		exit 255
 	fi
 
 	echo "Generating files..."
@@ -33,18 +35,12 @@ function generate()
 	mkdir -p $path_to_uvm_prj/hdl
 	for suffix in $suffixes
 	do
-		echo " Generating ${path_to_uvm_prj}/hdl/${1}_${suffix}"
-		touch $path_to_uvm_prj/hdl/${1}_${suffix}
+		echo " Generating ${path_to_uvm_prj}/hdl/${1}_${suffix}.sv"
+		touch $path_to_uvm_prj/hdl/${1}_${suffix}.sv
 	done
 
-	# TODO change path
 	cp  $uvm_template_path/Makefile $path_to_uvm_prj
 	sed -i "s/@@PROJECT_NAME@@/${1}/g" $path_to_uvm_prj/Makefile
-
-	# Update the source makefile
-	last_line=$(tail -n 1 $makefilemk_path)
-	sed -i "s#${last_line}#${last_line} \\\\#g" $makefilemk_path
-	echo "    ${path_prj_rel_to_base}" >> $makefilemk_path
 }
 
 function print_usage()
@@ -77,11 +73,6 @@ function print_usage()
 if [ $# -ne 2 ]; then
 	echo "ERR: Invalid number of arguments"
 	print_usage
-	exit 255
-fi
-
-if [ -d $1 ]; then
-	echo "ERR: Cannot overwrite existing folder ${1}"
 	exit 255
 fi
 
