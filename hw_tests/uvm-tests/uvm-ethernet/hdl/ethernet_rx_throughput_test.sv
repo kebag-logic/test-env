@@ -82,6 +82,7 @@ class ethernet_rx_throughput_test extends ethernet_base_test;
         `uvm_error("TIMEOUT", "Test timeout: not all packets were processed.");
       end
     join_any
+    disable fork;
     
     env.mac_status_mon.rx_done_event.reset();
     phase.drop_objection(this);

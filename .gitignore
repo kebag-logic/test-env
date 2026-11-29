@@ -1,3 +1,6 @@
 *-sim
 *.vcd
 *.txt
+*.info
+*.dat
+__pycache__

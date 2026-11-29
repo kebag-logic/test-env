@@ -42,6 +42,9 @@ class ethernet_sequence extends uvm_sequence #(ethernet_seq_item);
   bit is_invalid_frame = 0;
    /// Mark frame as malformed (header, payload, or CRC)
   bit is_malformed = 0;
+  /// Compute the CRC over the payload zero padded to MIN_ETH_PAYLOAD (TX path, the DUT pads).
+  /// Clear it for frames sent on the wire as they are (RX path), so a runt keeps a valid FCS.
+  bit pad_crc_payload = 1;
   /// Payload used for CRC computation, extended to at least MIN_ETH_PAYLOAD
   bit [BYTE_WIDTH-1:0] crc_payload[];
   /// Length of randomized payload
@@ -81,13 +84,14 @@ class ethernet_sequence extends uvm_sequence #(ethernet_seq_item);
       /// If the packet's payload less than 46, DUT should add zero padding and CRC calculation is
       /// affected therefore it needs to be taken care of here to match direct comparison in score-
       /// board to get correct expected CRC.
-      crc_payload = new[payload_len > MIN_ETH_PAYLOAD ? payload_len : MIN_ETH_PAYLOAD];
+      crc_payload = new[(payload_len > MIN_ETH_PAYLOAD || !pad_crc_payload) ? payload_len :
+                        MIN_ETH_PAYLOAD];
       for (int i = 0; i < payload_len; i++) begin
         crc_payload[i] = pkt.data[i];
       end
 
       /// Zero pad for CRC calculation, these pad will not affect on the seq_item
-      for (int j = payload_len; j < MIN_ETH_PAYLOAD; j++) begin
+      for (int j = payload_len; j < crc_payload.size(); j++) begin
         crc_payload[j] = 8'h00;
       end
 

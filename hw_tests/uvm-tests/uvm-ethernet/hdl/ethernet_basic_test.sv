@@ -84,6 +84,7 @@ class ethernet_basic_test extends ethernet_base_test;
         `uvm_error("TIMEOUT", "Test timeout: not all packets were processed.");
       end
     join_any
+    disable fork;
 
     env.tx_scoreboard.pkt_received_event.reset();
     env.mac_status_mon.rx_done_event.reset();

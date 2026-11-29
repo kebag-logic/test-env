@@ -42,6 +42,8 @@ class ethernet_scoreboard extends  uvm_scoreboard;
   int unsigned expected_pkt_count = 0;
   /// Event triggered when all expected packets are received
   uvm_event pkt_received_event;
+  /// Set while an expected packet has been taken and its actual packet is awaited
+  bit waiting_for_actual = 0;
 
   /**
    * @brief Constructor
@@ -82,7 +84,9 @@ class ethernet_scoreboard extends  uvm_scoreboard;
         continue;
       end
 
+      waiting_for_actual = 1;
       actual_fifo.get(act_item);
+      waiting_for_actual = 0;
 
       /// Compare the expected and actual items
       if (!compare_items(exp_item, act_item)) begin
@@ -106,6 +110,30 @@ class ethernet_scoreboard extends  uvm_scoreboard;
       end
     end
   endtask : run_phase
+
+  /**
+   * @brief Returns 1 when no packet is queued or awaiting comparison
+   */
+  function bit is_idle();
+    return !waiting_for_actual && expected_fifo.is_empty() && actual_fifo.is_empty();
+  endfunction : is_idle
+
+  /**
+   * @brief UVM check phase — flags packets that were never compared
+   *
+   * Expected packets left over mean the DUT dropped frames; actual packets left over mean the
+   * DUT produced frames that were not expected.
+   * @param phase Current phase
+   */
+  function void check_phase(uvm_phase phase);
+    super.check_phase(phase);
+    if (waiting_for_actual || !expected_fifo.is_empty())
+      `uvm_error("ETH_SCRBRD", $sformatf("%0d expected packet(s) never received",
+                 expected_fifo.used() + waiting_for_actual))
+    if (!actual_fifo.is_empty())
+      `uvm_error("ETH_SCRBRD", $sformatf("%0d unexpected packet(s) received",
+                 actual_fifo.used()))
+  endfunction : check_phase
 
   /**
    * @brief Checks whether the given Ethernet frame is valid

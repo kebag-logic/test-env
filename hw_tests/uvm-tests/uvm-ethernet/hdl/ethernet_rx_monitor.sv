@@ -89,11 +89,11 @@ class ethernet_rx_monitor extends uvm_monitor;
                                    bit tlast);
     for(int i=0; i<AXIS_WORD_BYTES; i++)begin
       if(tkeep[i])
-        data_buffer.push_back(tdata[i*AXIS_WORD_BYTES+:BYTE_WIDTH]);
+        data_buffer.push_back(tdata[i*BYTE_WIDTH+:BYTE_WIDTH]);
     end
 
     if(tlast)begin
-      if (data_buffer.size() >= MIN_ETH_PAYLOAD) begin
+      if (data_buffer.size() >= HEADER_LEN + MIN_ETH_PAYLOAD) begin
         ethernet_seq_item pkt;
         pkt = ethernet_seq_item::type_id::create("pkt");
       

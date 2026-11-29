@@ -1,7 +1,7 @@
 [submodule "external/tsn-gen"]
 	path = external/tsn-gen
-	url = git@github.com:kebag-logics/tsn-gen.git
+	url = https://github.com/kebag-logics/tsn-gen.git
 	branch = main
 [submodule "external/fpga-avb-ethernet"]
 	path = external/fpga-avb-ethernet
-	url = git@github.com:kebag-logics/fpga-avb-ethernet.git
+	url = https://github.com/kebag-logics/fpga-avb-ethernet.git

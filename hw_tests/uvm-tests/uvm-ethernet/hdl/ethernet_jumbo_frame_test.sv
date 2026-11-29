@@ -112,16 +112,18 @@ class ethernet_jumbo_frame_test extends ethernet_base_test;
         env.mac_status_mon.rx_done_event.wait_on();
       end
       begin
-        /// It should be big enough for total (3+5) packets transmission due to the fact join_any.
         #500us;
         `uvm_error("TIMEOUT", "Test timeout: not all packets were processed.");
       end
     join_any
+    disable fork;
 
     env.tx_scoreboard.pkt_received_event.reset();
     env.mac_status_mon.rx_done_event.reset();
 
     /// Reset DUT again before next phase
+    /// Let in-flight frames reach the scoreboards before flushing the DUT
+    wait_scoreboards_idle();
     reset_seq.start(null);
 
     /// Configure and start sequence for 5 jumbo packets
@@ -138,11 +140,11 @@ class ethernet_jumbo_frame_test extends ethernet_base_test;
         env.mac_status_mon.rx_done_event.wait_on();
       end
       begin
-        /// It should be big enough for total (3+5) packets transmission due to the fact join_any.
         #750us;
         `uvm_error("TIMEOUT", "Test timeout: not all packets were processed.");
       end
     join_any
+    disable fork;
 
     env.tx_scoreboard.pkt_received_event.reset();
     env.mac_status_mon.rx_done_event.reset();

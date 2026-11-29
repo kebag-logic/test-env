@@ -1,0 +1,8 @@
+# Build context is the repo root (docker build -f hw_tests/tools/Dockerfile .)
+.git
+**/*-sim
+**/*.vcd
+**/*.txt
+**/*.dat
+**/*.info
+**/__pycache__

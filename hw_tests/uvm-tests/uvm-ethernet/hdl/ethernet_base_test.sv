@@ -31,6 +31,8 @@ class ethernet_base_test extends uvm_test;
 
   /// Handle to the Ethernet environment
   ethernet_env env;
+  /// Time the run phase stays alive after the test drops its objection
+  time drain_time = 20us;
 
   /**
    * @brief Constructor
@@ -62,6 +64,43 @@ class ethernet_base_test extends uvm_test;
   virtual function void connect_phase(uvm_phase phase);
     super.connect_phase(phase);
   endfunction : connect_phase
+
+  /**
+   * @brief Sets the run phase drain time so in-flight packets reach the scoreboards.
+   *
+   * Tests end on MAC status pulses, which fire before the last frame leaves the DUT. The
+   * drain time keeps the run phase alive after the final objection drop, so that
+   * check_phase only reports packets that were really lost.
+   * @param phase Current UVM phase
+   */
+  virtual function void start_of_simulation_phase(uvm_phase phase);
+    uvm_phase run_ph;
+    super.start_of_simulation_phase(phase);
+    run_ph = phase.find_by_name("run", 0);
+    if (run_ph == null)
+      `uvm_fatal("TEST", "Cannot find run phase to set drain time")
+    run_ph.get_objection().set_drain_time(this, drain_time);
+  endfunction : start_of_simulation_phase
+
+  /**
+   * @brief Waits until both scoreboards have compared every queued packet.
+   *
+   * MAC status pulses fire before the last RX frame leaves the DUT. Call this before resetting
+   * the DUT mid-test, otherwise the in-flight frame is flushed and every following frame is
+   * compared against a stale expected packet.
+   * @param timeout Maximum time to wait before reporting an error
+   */
+  task wait_scoreboards_idle(time timeout = 200us);
+    time waited = 0;
+    while (!(env.tx_scoreboard.is_idle() && env.rx_scoreboard.is_idle())) begin
+      if (waited >= timeout) begin
+        `uvm_error("TEST", "Scoreboards still waiting for packets before DUT reset")
+        return;
+      end
+      #1us;
+      waited += 1us;
+    end
+  endtask : wait_scoreboards_idle
 
 endclass : ethernet_base_test
 
