@@ -3,12 +3,14 @@ FROM ubuntu:22.04
 LABEL version="0.1"
 LABEL description="Docker Image for Building/Testing Verilator"
 
-RUN apt-get update -y
-RUN apt-get install make build-essential git help2man perl python3 make \
+# Update and install in one layer so a cached package index never goes stale
+RUN apt-get update -y \
+ && apt-get install -y make build-essential git help2man perl python3 \
  gcc g++ libfl-dev zlib1g zlib1g-dev \
  ccache mold libgoogle-perftools-dev numactl perl-doc \
  autoconf flex bison clang clang-format-14 cmake gdb \
- graphviz lcov python3-clang yapf3 bear vim jq libz3-4 z3 libz3-dev -y
+ graphviz lcov python3-clang yapf3 bear vim jq libz3-4 z3 libz3-dev \
+ && rm -rf /var/lib/apt/lists/*
 
 RUN useradd -m kl-dev
 USER kl-dev
@@ -42,11 +44,11 @@ RUN autoconf && ./configure --prefix /home/kl-dev/v-bins/ \
 WORKDIR /home/kl-dev/
 
 # Copy the testbench and DUT files into the container
-COPY --chown=kl-dev:kl-dev hw_tests /home/kl-dev/hw_tests/
+COPY --chown=kl-dev:kl-dev verification /home/kl-dev/verification/
 COPY --chown=kl-dev:kl-dev external /home/kl-dev/external/
 
 # Set working directory to the UVM test path
-WORKDIR /home/kl-dev/hw_tests/uvm-tests/uvm-ethernet/
+WORKDIR /home/kl-dev/verification/uvm/ethernet/
 
 # Build by default
 CMD ["make", "simulate"]

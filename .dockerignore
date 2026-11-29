@@ -1,4 +1,4 @@
-# Build context is the repo root (docker build -f hw_tests/tools/Dockerfile .)
+# Build context is the repo root (docker build -f verification/tools/Dockerfile .)
 .git
 **/*-sim
 **/*.vcd
