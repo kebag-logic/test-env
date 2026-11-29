@@ -23,12 +23,17 @@ ENV UVM_HOME="/home/kl-dev/v-bins/lib/v-uvm"
 
 RUN mkdir -p /home/kl-dev/v-bins/lib/
 
-RUN git clone -b current-patches-2 https://github.com/kebag-logics/uvm-verilator.git uvm-verilator
+# Pin tool versions so the container matches the validated local setup
+ARG UVM_VERILATOR_REF=67d94fb
+ARG VERILATOR_VERSION=v5.038
+
+RUN git clone -b current-patches-2 https://github.com/kebag-logics/uvm-verilator.git uvm-verilator \
+ && git -C uvm-verilator checkout ${UVM_VERILATOR_REF}
 
 RUN ln -s /home/kl-dev/uvm-verilator/src  \
  /home/kl-dev/v-bins/lib/v-uvm
  
-RUN git clone https://github.com/verilator/verilator.git /home/kl-dev/verilator
+RUN git clone --depth 1 -b ${VERILATOR_VERSION} https://github.com/verilator/verilator.git /home/kl-dev/verilator
 WORKDIR /home/kl-dev/verilator
 
 RUN autoconf && ./configure --prefix /home/kl-dev/v-bins/ \
