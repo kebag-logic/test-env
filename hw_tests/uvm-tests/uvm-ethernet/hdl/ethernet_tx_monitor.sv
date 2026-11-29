@@ -108,8 +108,8 @@ class ethernet_tx_monitor extends uvm_monitor;
       /// Assign start time when there is first packet
       if(start_time <0)
         start_time = $realtime;
-      /// Assign end time for collecting packet
-      eth_pkt_collected.end_time = $realtime;
+      /// New item per frame: the analysis FIFO stores handles, so reuse would alias queued frames
+      eth_pkt_collected = ethernet_seq_item::type_id::create("eth_pkt_collected");
       /// Collect data as long as tx_ctl is high and store them in the byte_array
       while(rgmii_vif.tx_ctl)begin
         read_rgmii_byte(current_byte,valid_byte);
@@ -118,8 +118,10 @@ class ethernet_tx_monitor extends uvm_monitor;
           byte_count++;
         end
       end
-      // If the collected array is bigger than MIN_ETH_PAYLOAD, construct the frame
-      if(byte_array.size() >= MIN_ETH_PAYLOAD) begin
+      /// The frame ends with its last byte, latency is measured until then
+      eth_pkt_collected.end_time = $realtime;
+      // If the collected array is at least a minimum size frame, construct the frame
+      if(byte_array.size() >= MIN_PKT_LEN) begin
         /// dest Mac construction
         eth_pkt_collected.dest_mac = 0;
         for (int i = 0; i < DST_MAC_LEN; i++) begin

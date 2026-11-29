@@ -88,6 +88,7 @@ class ethernet_crc_fail_test extends ethernet_base_test;
         `uvm_error("TIMEOUT", "Test timeout: not all packets were processed.");
       end
     join_any
+    disable fork;
     phase.drop_objection(this);
   endtask : run_phase
 

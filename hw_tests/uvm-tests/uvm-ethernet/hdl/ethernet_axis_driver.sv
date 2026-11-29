@@ -71,12 +71,14 @@ class ethernet_axis_driver extends uvm_driver #(ethernet_seq_item);
     /// Instantiate placeholder object
     ethernet_seq_item item;
 
-    /// Wait for finishing the reset signal
-    @(negedge axis_tx_vif.aresetn);
+    axis_tx_vif.tvalid <= 'd0;
+    axis_tx_vif.tuser <= 'd0;
 
     forever begin
       /// Getting new sequence item from the sequencer.
       seq_item_port.get_next_item(item);
+      /// Never drive a frame while the AXI domain is held in reset
+      wait (axis_tx_vif.aresetn === 1'b1);
       `uvm_info("ETHERNET_TX_DRIVER", "Got item, transmitting...",UVM_MEDIUM)
       send_ethernet_frame(item);
 
@@ -143,6 +145,8 @@ class ethernet_axis_driver extends uvm_driver #(ethernet_seq_item);
     for(i=0;i<payload_len;i++)
       bytes[HEADER_LEN+i] = item.data[i];
 
+    /// Align to the clock so that every word is driven right after a rising edge.
+    @(posedge axis_tx_vif.aclk);
     /// Converting byte stream to 64-bit AXI-Stream word and call the helper function.
     for(i=0; i <bytes.size(); i=i+AXIS_WORD_BYTES)begin
       word = '0;
@@ -158,26 +162,33 @@ class ethernet_axis_driver extends uvm_driver #(ethernet_seq_item);
       drive_axis_word(word, ((i+AXIS_WORD_BYTES) >= bytes.size()),
                     ((i+AXIS_WORD_BYTES) >= bytes.size() ? bytes.size() - i : AXIS_WORD_BYTES));
     end
+    /// Release the bus after the last accepted word.
+    axis_tx_vif.tvalid <= 'd0;
+    axis_tx_vif.tdata <= 'd0;
+    axis_tx_vif.tlast <= 'd0;
   endtask : send_ethernet_frame
 
   /**
    * @brief Drives an AXI-Stream word on the interface.
+   *
+   * Must be called right after a rising edge of aclk. Signals are driven with nonblocking
+   * assignments so the DUT samples them on the next edge, and the task returns on the edge
+   * where tready is sampled high, i.e. when the beat has been accepted.
    * @param tdata Data word
    * @param tlast Indicates last transfer of a frame
    * @param num_bytes Number of valid bytes in tdata
    */
   task automatic drive_axis_word(bit [AXIS_TDATA_WIDTH-1:0] tdata, bit tlast,
                       int num_bytes);
-    @(posedge axis_tx_vif.aclk)
-    axis_tx_vif.tvalid = 'd1;
-    axis_tx_vif.tdata = tdata;
-    axis_tx_vif.tlast = tlast;
-    axis_tx_vif.tkeep = calculate_tkeep(num_bytes);
-    wait( axis_tx_vif.tready && axis_tx_vif.tvalid);
-    @(posedge axis_tx_vif.aclk)
-    axis_tx_vif.tvalid = 'd0;
-    axis_tx_vif.tdata = 'd0;
-    axis_tx_vif.tlast = 'd0;
+    axis_tx_vif.tvalid <= 'd1;
+    axis_tx_vif.tdata <= tdata;
+    axis_tx_vif.tlast <= tlast;
+    axis_tx_vif.tkeep <= calculate_tkeep(num_bytes);
+    /// tuser on tlast marks a bad frame for the MAC, frames from the driver are always good
+    axis_tx_vif.tuser <= 'd0;
+    do
+      @(posedge axis_tx_vif.aclk);
+    while (!axis_tx_vif.tready);
   endtask : drive_axis_word
 
   /**

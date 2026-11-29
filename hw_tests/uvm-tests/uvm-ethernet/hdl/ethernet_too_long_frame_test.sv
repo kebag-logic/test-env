@@ -69,6 +69,8 @@ task run_phase(uvm_phase phase);
   #(seq.num_pkt * 1us);
 
   /// Reset DUT again
+  /// Let in-flight frames reach the scoreboards before flushing the DUT
+  wait_scoreboards_idle();
   reset_seq.start(null);
 
   /// Second batch of jumbo packets

@@ -23,7 +23,8 @@ VERILOG_INCLUDE_DIRS = hdl ${UVM_ROOT}
 # -------------------------------------
 SIM_NAME ?= ethernet_uvm_sim
 SIM_DIR ?= $(SIM_NAME)-sim
-TEMPFILE := $(shell mktemp)
+# Per-test log, kept in the build directory so make clean removes it
+TEST_LOG = $(SIM_DIR)/$(UVM_TEST).log
 COMPILE_ARGS += --output-groups $(NPROC) -DUVM_NO_DPI
 COMPILE_ARGS += --prefix $(SIM_NAME) -o $(SIM_NAME)
 COMPILE_ARGS += $(addprefix +incdir+, $(VERILOG_INCLUDE_DIRS))
@@ -54,7 +55,7 @@ TESTS = \
 # -------------------------------------
 # Make UVM test with Verilator
 # -------------------------------------
-$(SIM_DIR)/$(SIM_NAME).mk: $(wildcard hdl/*.sv)
+$(SIM_DIR)/$(SIM_NAME).mk: $(VERILOG_SOURCE_FILES) $(wildcard hdl/*.svh)
 	$(VERILATOR) --cc --exe --main --timing -Mdir $(SIM_DIR) \
 	${COMPILE_ARGS} ${EXTRA_ARGS} \
 	${VERILOG_DEFINE_FILES} \
@@ -63,22 +64,22 @@ $(SIM_DIR)/$(SIM_NAME).mk: $(wildcard hdl/*.sv)
 $(SIM_DIR)/$(SIM_NAME): $(SIM_DIR)/$(SIM_NAME).mk
 	$(MAKE) -j${NPROC} -C $(SIM_DIR) $(BUILD_ARGS) -f $(SIM_NAME).mk
 
-run_test:
+run_test: $(SIM_DIR)/$(SIM_NAME)
 	@echo "Running UVM test: $(UVM_TEST)"
-	$(SIM_DIR)/$(SIM_NAME) +UVM_TESTNAME=$(UVM_TEST) | tee $(TEMPFILE)
-	@grep "^UVM_ERROR\s*:\s*0$$" $(TEMPFILE) -q
-	@grep "^UVM_FATAL\s*:\s*0$$" $(TEMPFILE) -q
+	$(SIM_DIR)/$(SIM_NAME) +UVM_TESTNAME=$(UVM_TEST) | tee $(TEST_LOG)
+	@grep "^UVM_ERROR\s*:\s*0$$" $(TEST_LOG) -q
+	@grep "^UVM_FATAL\s*:\s*0$$" $(TEST_LOG) -q
 
 run_all_tests: $(SIM_DIR)/$(SIM_NAME)
 	@for test in $(TESTS); do \
 	  echo "Running $$test..."; \
-	  make run_test UVM_TEST=$$test || exit 1; \
+	  $(MAKE) --no-print-directory run_test UVM_TEST=$$test || exit 1; \
 	done
 
 simulate: $(SIM_DIR)/$(SIM_NAME).mk $(SIM_DIR)/$(SIM_NAME)
-	$(SIM_DIR)/$(SIM_NAME) +UVM_TESTNAME=$(UVM_TEST) | tee $(TEMPFILE)
-	@grep "^UVM_ERROR\\s*:\\s*0$$" $(TEMPFILE) -q
-	@grep "^UVM_FATAL\\s*:\\s*0$$" $(TEMPFILE) -q
+	$(SIM_DIR)/$(SIM_NAME) +UVM_TESTNAME=$(UVM_TEST) | tee $(TEST_LOG)
+	@grep "^UVM_ERROR\\s*:\\s*0$$" $(TEST_LOG) -q
+	@grep "^UVM_FATAL\\s*:\\s*0$$" $(TEST_LOG) -q
 
 clean:
 	rm -rf simv*.daidir csrc

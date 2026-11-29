@@ -106,11 +106,14 @@ class inter_frame_reset_test extends ethernet_base_test;
         `uvm_error("TIMEOUT", "Test timeout: not all packets were processed.");
       end
     join_any
+    disable fork;
 
     // Apply reset
     env.tx_scoreboard.pkt_received_event.reset();
     env.mac_status_mon.rx_done_event.reset();
 
+    /// Let in-flight frames reach the scoreboards before flushing the DUT
+    wait_scoreboards_idle();
     reset_seq.start(null);
 
     // Second packet burst
@@ -132,6 +135,7 @@ class inter_frame_reset_test extends ethernet_base_test;
         `uvm_error("TIMEOUT", "Test timeout: not all packets were processed.");
       end
     join_any
+    disable fork;
 
     env.tx_scoreboard.pkt_received_event.reset();
     env.mac_status_mon.rx_done_event.reset();

@@ -35,6 +35,12 @@ class mac_status_monitor extends uvm_monitor;
   virtual mac_ctrl_if mac_if;
   /// Counter for all RX frames (good or bad)
   int total_rx_frame = 0;
+  /// Counter for RX frames in the current batch, cleared when `expected_rx_count` is reached
+  int batch_rx_frame = 0;
+  /// Counter for RX frames the MAC accepted as good
+  int good_rx_frame = 0;
+  /// Counter for RX frames the MAC dropped as bad
+  int bad_rx_frame = 0;
   /// Expected number of RX frames to receive
   int expected_rx_count = 0;
 
@@ -63,15 +69,20 @@ class mac_status_monitor extends uvm_monitor;
     forever begin
       @(posedge mac_if.rx_fifo_bad_frame or posedge mac_if.rx_fifo_good_frame);
       total_rx_frame++;
+      if (mac_if.rx_fifo_good_frame) good_rx_frame++;
+      if (mac_if.rx_fifo_bad_frame) bad_rx_frame++;
+      if (expected_rx_count > 0) batch_rx_frame++;
       
       frame_event.trigger();
 
       `uvm_info("MAC_STATUS_MONITOR", $sformatf("RX frame received (good or bad). Total: %0d",
                 total_rx_frame), UVM_MEDIUM)
-      if (expected_rx_count > 0 && total_rx_frame >= expected_rx_count) begin
+      if (expected_rx_count > 0 && batch_rx_frame >= expected_rx_count) begin
         `uvm_info("MAC_STATUS_MONITOR", "Expected RX count reached. Triggering rx_done_event.",
                   UVM_LOW)
         rx_done_event.trigger();
+        batch_rx_frame = 0; // reset for next test block
+        expected_rx_count = 0;
       end
     end
   endtask : run_phase
